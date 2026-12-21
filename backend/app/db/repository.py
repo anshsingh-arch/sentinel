@@ -10,10 +10,13 @@ from pathlib import PurePosixPath
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from fastapi import status
+from fastapi import Depends, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.ai.pii_redactor import redact_pii
+from app.ai.preprocessor import preprocess_text
+from app.core.config import Settings, get_settings
 from app.core.exceptions import SentinelAPIError
-from app.core.logging import scrub_pii
 from app.schemas.alert import AlertItem
 from app.schemas.common import AlertStatus, Severity, ThreatDomain
 from app.schemas.conversation import (
@@ -298,13 +301,15 @@ class InMemoryRepository:
         next_seq = len(c.messages) + 1
         created: list[MessageItem] = []
         for msg in messages:
+            pre = preprocess_text(msg.content)
+            redacted = redact_pii(pre.normalized)
             item = MessageItem(
                 id=uuid4(),
                 conversation_id=conversation_id,
                 sequence_no=next_seq,
                 sender_role=msg.sender_role,
-                content_redacted=scrub_pii(msg.content),
-                language_hint="en",
+                content_redacted=redacted.redacted_text,
+                language_hint=pre.language_hint,
                 sent_at=msg.sent_at,
                 created_at=now,
             )
@@ -423,8 +428,33 @@ class InMemoryRepository:
 
 
 _default_repo = InMemoryRepository()
+_optional_bearer = HTTPBearer(auto_error=False)
 
 
-def get_repository() -> InMemoryRepository:
-    """Dependency returning the active repository instance."""
+def get_in_memory_repository() -> InMemoryRepository:
+    """Return the singleton InMemoryRepository (used in tests and local dev)."""
+    return _default_repo
+
+
+def get_ws_repository(
+    settings: Settings = Depends(get_settings),
+) -> SentinelRepository:
+    """WebSocket-safe repository dependency (does not depend on HTTP Authorization header)."""
+    if settings.data_backend == "supabase":
+        from app.db.supabase_repository import SupabaseRepository
+
+        return SupabaseRepository(settings, user_jwt=None)
+    return _default_repo
+
+
+def get_repository(
+    settings: Settings = Depends(get_settings),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+) -> SentinelRepository:
+    """Return SupabaseRepository in production or InMemoryRepository in memory mode."""
+    if settings.data_backend == "supabase":
+        from app.db.supabase_repository import SupabaseRepository
+
+        token = credentials.credentials if credentials else None
+        return SupabaseRepository(settings, user_jwt=token)
     return _default_repo

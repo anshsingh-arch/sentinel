@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -28,18 +31,26 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('frontend/package.json') != '' }}
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        if: ${{ hashFiles('frontend/package.json') != '' }}
         with:
           node-version: "22"
       - name: Install dependencies
-        run: npm ci
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
       - name: Typecheck
-        run: npm run typecheck
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: npx tsc --noEmit
       - name: Build
+        if: ${{ hashFiles('frontend/package.json') != '' }}
         run: npm run build

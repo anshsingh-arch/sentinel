@@ -8,7 +8,7 @@ from app.core.security import (
     get_current_user,
     get_ws_ticket_store,
 )
-from app.db.repository import InMemoryRepository, get_repository
+from app.db.repository import SentinelRepository, get_repository
 from app.schemas.common import WSTicketRequest, WSTicketResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def issue_ws_ticket(
     payload: WSTicketRequest,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
     ticket_store: WSTicketStore = Depends(get_ws_ticket_store),
 ) -> WSTicketResponse:
     """Issue a short-lived single-use ticket for an owned conversation WebSocket."""

@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.security import AuthenticatedUser, get_current_user
-from app.db.repository import InMemoryRepository, get_repository
+from app.db.repository import SentinelRepository, get_repository
 from app.schemas.common import Severity
 from app.schemas.conversation import (
     AppendMessagesRequest,
@@ -17,6 +17,10 @@ from app.schemas.conversation import (
     PaginatedConversations,
     RiskAssessmentResult,
 )
+from app.services.analysis_orchestrator import (
+    AnalysisOrchestrator,
+    get_analysis_orchestrator,
+)
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -25,7 +29,7 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
 async def create_conversation(
     payload: ConversationCreate,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> ConversationDetail:
     """Create a new conversation owned by the authenticated user."""
     return repo.create_conversation(user.user_id, payload)
@@ -36,7 +40,7 @@ async def list_conversations(
     limit: int = Query(default=20, ge=1, le=100),
     min_severity: Severity | None = Query(default=None),
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> PaginatedConversations:
     """List conversations belonging to the authenticated user."""
     items = repo.list_conversations(user.user_id, limit=limit, min_severity=min_severity)
@@ -47,7 +51,7 @@ async def list_conversations(
 async def get_conversation(
     conversation_id: UUID,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> ConversationDetail:
     """Fetch a single owned conversation with messages and latest assessment."""
     return repo.get_conversation(user.user_id, conversation_id)
@@ -57,7 +61,7 @@ async def get_conversation(
 async def delete_conversation(
     conversation_id: UUID,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> Response:
     """Hard-delete an owned conversation and its cascading records."""
     repo.delete_conversation(user.user_id, conversation_id)
@@ -69,14 +73,20 @@ async def append_messages(
     conversation_id: UUID,
     payload: AppendMessagesRequest,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
+    orchestrator: AnalysisOrchestrator = Depends(get_analysis_orchestrator),
 ) -> AppendMessagesResponse:
-    """Append messages to an owned conversation (analysis wired in Milestone 3)."""
+    """Append messages to an owned conversation and optionally run risk analysis."""
     added = repo.append_messages(user.user_id, conversation_id, payload.messages)
+    assessment: RiskAssessmentResult | None = None
+    if payload.run_analysis:
+        assessment, _alert = await orchestrator.analyze_conversation(
+            repo, user.user_id, conversation_id
+        )
     return AppendMessagesResponse(
         conversation_id=conversation_id,
         messages=added,
-        assessment=None,
+        assessment=assessment,
     )
 
 
@@ -84,7 +94,7 @@ async def append_messages(
 async def list_assessments(
     conversation_id: UUID,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> list[RiskAssessmentResult]:
     """Return historical risk assessment snapshots for an owned conversation."""
     return repo.list_assessments(user.user_id, conversation_id)
@@ -94,7 +104,7 @@ async def list_assessments(
 async def export_incident_report(
     conversation_id: UUID,
     user: AuthenticatedUser = Depends(get_current_user),
-    repo: InMemoryRepository = Depends(get_repository),
+    repo: SentinelRepository = Depends(get_repository),
 ) -> IncidentReport:
     """Export a redacted structured incident report for user records."""
     detail = repo.get_conversation(user.user_id, conversation_id)

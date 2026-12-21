@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
-from app.db.repository import get_repository
+from app.db.repository import get_in_memory_repository
 from app.main import create_app
 
 TEST_JWT_SECRET = "sentinel-unit-test-secret-key-32bytes-minimum!"
@@ -46,7 +46,7 @@ def test_settings() -> Settings:
 
 @pytest.fixture
 def client(test_settings: Settings) -> Iterator[TestClient]:
-    repo = get_repository()
+    repo = get_in_memory_repository()
     repo.reset()
     app = create_app(test_settings)
     app.dependency_overrides[get_settings] = lambda: test_settings

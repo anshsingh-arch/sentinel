@@ -1,0 +1,338 @@
+@import "tailwindcss";
+
+:root {
+  --a: #f56bea;
+  --bg: #0e090b;
+  --bg2: #1c1417;
+  --forest: #4c5422;
+  --g: #c3d45c;
+  --mint: #dce6a6;
+  --t: #f4fbf8;
+  --m: #9db5b0;
+  --line: rgba(240, 230, 220, 0.13);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(92px + env(safe-area-inset-top, 0px));
+  overscroll-behavior-y: none;
+  background-color: var(--bg);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(
+      900px 700px at 0% 20%,
+      color-mix(in srgb, var(--a) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(800px 700px at 100% 58%, rgba(150, 165, 50, 0.2), transparent 70%),
+    var(--bg);
+  color: var(--t);
+  font-family: "Manrope", system-ui, sans-serif;
+  line-height: 1.6;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+/* ============================================================================
+   Core SENTINEL Liquid Glass Surfaces (<= 18px blur for 60fps GPU budget)
+   ============================================================================ */
+.sentinel-glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.03) 44%,
+    rgba(76, 84, 34, 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(245, 107, 234, 0.16),
+    inset 0 -14px 28px rgba(195, 212, 92, 0.07),
+    0 20px 52px rgba(0, 0, 0, 0.42);
+  contain: layout style;
+}
+
+.liquid-glass-elevated {
+  background: linear-gradient(
+    162deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(195, 212, 92, 0.08) 32%,
+    rgba(18, 14, 16, 0.68) 68%,
+    rgba(245, 107, 234, 0.11) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.54),
+    inset 0 -1px 1px rgba(195, 212, 92, 0.24),
+    0 28px 64px rgba(0, 0, 0, 0.52);
+}
+
+/* Nested glass inside a parent glass card (no redundant second backdrop-filter pass) */
+.sentinel-glass-inset {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(14, 10, 12, 0.52) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -8px 20px rgba(195, 212, 92, 0.05);
+}
+
+/* Pointer-tracked specular sheen (compositor opacity only) */
+.sentinel-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    240px circle at var(--px, 50%) var(--py, 0%),
+    rgba(255, 255, 255, 0.12),
+    transparent 70%
+  );
+}
+
+.sentinel-glass:hover::before {
+  opacity: 1;
+}
+
+/* ============================================================================
+   iPhone-Style Progressive Frosted Liquid Glass Header
+   Uses a pre-composited ::before layer and animates ONLY opacity (0ms jank!)
+   ============================================================================ */
+.sentinel-header-bar {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(14, 9, 11, 0.28);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+    0 8px 24px rgba(0, 0, 0, 0.22);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sentinel-header-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 20, 24, 0.72) 0%,
+    rgba(14, 9, 11, 0.84) 100%
+  );
+  backdrop-filter: blur(20px) saturate(2.15) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(2.15) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(245, 107, 234, 0.2);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.sentinel-header-bar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sentinel-header-bar.scrolled {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 18px 44px rgba(0, 0, 0, 0.58);
+}
+
+.sentinel-header-bar.scrolled::before {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Buttons, Tags, Typography & Motion (explicit properties only, no `all`)
+   ============================================================================ */
+.sentinel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  background: var(--a);
+  color: #14060a;
+  position: relative;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    border-radius 0.35s ease,
+    filter 0.25s ease;
+  cursor: pointer;
+}
+
+.sentinel-btn:hover {
+  transform: translateY(-2px);
+  border-radius: 16px;
+  filter: brightness(1.08) drop-shadow(0 10px 24px rgba(245, 107, 234, 0.38));
+}
+
+.sentinel-btn:active {
+  transform: scale(0.96);
+}
+
+.sentinel-btn-alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  color: var(--t);
+  transition:
+    transform 0.3s ease,
+    border-color 0.25s ease,
+    border-radius 0.3s ease,
+    background-color 0.25s ease;
+  cursor: pointer;
+}
+
+.sentinel-btn-alt:hover {
+  transform: translateY(-2px);
+  border-color: var(--g);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sentinel-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--mint);
+  transition:
+    border-radius 0.3s ease,
+    border-color 0.25s ease;
+}
+
+.sentinel-tag:hover {
+  border-radius: 8px;
+  border-color: var(--a);
+}
+
+.serif-accent {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--a);
+  font-size: 1.12em;
+}
+
+/* Smooth GPU-composited float */
+.sentinel-stage {
+  animation: sentinel-float 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes sentinel-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.rv {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv.in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Sliding Liquid Glass Nav Pill */
+.nav-pill {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 99px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(245, 107, 234, 0.22)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -6px 10px rgba(195, 212, 92, 0.18),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.48s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.48s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.2s ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .rv {
+    opacity: 1;
+    transform: none;
+  }
+}

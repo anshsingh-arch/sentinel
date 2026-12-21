@@ -54,8 +54,8 @@ def test_conversation_crud_and_pii_redaction_roundtrip(
     conv = create_res.json()
     conv_id = conv["id"]
     assert conv["message_count"] == 1
-    assert "[UPI_REDACTED]" in conv["messages"][0]["content_redacted"]
-    assert "[PHONE_REDACTED]" in conv["messages"][0]["content_redacted"]
+    assert "[UPI_ID_1]" in conv["messages"][0]["content_redacted"]
+    assert "[PHONE_1]" in conv["messages"][0]["content_redacted"]
     assert "9876543210" not in conv["messages"][0]["content_redacted"]
 
     # Append message

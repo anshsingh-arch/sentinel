@@ -1,0 +1,820 @@
+/* Exact SENTINEL Landing Page Styles — 100% Faithful to Original HTML
+   with ONLY:
+   1. iPhone-style top scroll blur behind header tab
+   2. Rock-solid top stability (fixed header, no top stretch, overscroll-behavior: none)
+   3. Balanced padding & spacing
+   4. Smooth 60fps compositor performance with ALL original 3D & hover animations intact */
+
+.sl-root {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  color: var(--t);
+}
+
+.sl-w {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Original Liquid Glass Formula */
+.sl-glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04) 38%,
+    rgba(76, 84, 34, 0.3)
+  );
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -12px 28px rgba(195, 212, 92, 0.09),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.sl-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    240px circle at var(--px, 50%) var(--py, 0%),
+    rgba(255, 255, 255, 0.13),
+    transparent 70%
+  );
+}
+
+.sl-glass:hover::before {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Fixed Header + iPhone-Style Scrolled Blur Veil (Blurs Background & Text)
+   ============================================================================ */
+.sl-header-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+
+/* Progressive iOS top blur layer — fades in via GPU opacity on scroll */
+.sl-header-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(14, 9, 11, 0.8) 0%,
+    rgba(14, 9, 11, 0.5) 56%,
+    rgba(14, 9, 11, 0) 100%
+  );
+  backdrop-filter: blur(24px) saturate(2);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.sl-header-wrap.is-scrolled::before {
+  opacity: 1;
+}
+
+.sl-nav {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px 10px 22px;
+  border-radius: 99px;
+  transition:
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.sl-header-wrap.is-scrolled .sl-nav {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -10px 24px rgba(195, 212, 92, 0.1),
+    0 18px 44px rgba(0, 0, 0, 0.62);
+}
+
+.sl-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  flex-shrink: 0;
+  transition:
+    letter-spacing 0.5s ease,
+    color 0.4s ease;
+}
+
+.sl-logo svg {
+  display: block;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.4s ease;
+}
+
+.sl-logo:hover {
+  color: var(--a);
+}
+
+.sl-logo:hover svg {
+  transform: rotate(-8deg) scale(1.2);
+  filter: drop-shadow(0 0 8px var(--a));
+  stroke-dasharray: 160;
+  animation: sl-draw 1.1s ease;
+}
+
+@keyframes sl-draw {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sl-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--m);
+  font-size: 14px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sl-links a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  white-space: nowrap;
+  transition:
+    color 0.3s ease,
+    transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.sl-links a.on,
+.sl-links a:hover {
+  color: var(--t);
+}
+
+.sl-links a:active {
+  transform: scale(0.94);
+}
+
+/* Elastic Liquid Glass Sliding Pill (with exact .go jelly scale!) */
+.sl-tp {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 99px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.07) 48%,
+    rgba(245, 107, 234, 0.2)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -6px 10px rgba(195, 212, 92, 0.16),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px) saturate(2);
+  -webkit-backdrop-filter: blur(6px) saturate(2);
+  transition:
+    translate 0.55s cubic-bezier(0.3, 1.4, 0.5, 1),
+    width 0.55s cubic-bezier(0.3, 1.4, 0.5, 1),
+    scale 0.25s ease,
+    opacity 0.2s ease;
+  will-change: translate, scale;
+}
+
+.sl-tp.go {
+  scale: 1.1 1.22;
+}
+
+.sl-act {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sl-act > a:not(.sl-btn) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+}
+
+.sl-act > a:not(.sl-btn)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--a), var(--g));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sl-act > a:not(.sl-btn):hover::after,
+.sl-act > a:not(.sl-btn):focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.sl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px;
+  border-radius: 99px;
+  font-weight: 700;
+  background: var(--a);
+  color: #14060a;
+  position: relative;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1),
+    border-radius 0.45s ease,
+    box-shadow 0.45s ease,
+    filter 0.3s ease;
+}
+
+.sl-btn:hover {
+  transform: translateY(-2px);
+  border-radius: 16px;
+  filter: brightness(1.08);
+  box-shadow: 0 10px 30px rgba(245, 107, 234, 0.45);
+}
+
+.sl-btn:active {
+  transform: scale(0.95);
+}
+
+.sl-btn.alt {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--t);
+  box-shadow: none;
+}
+
+.sl-btn.alt:hover {
+  border-color: var(--g);
+  box-shadow: none;
+}
+
+/* ============================================================================
+   Main & Hero (Isolated Stacking Context so #fx Floating 3D Threads Always Show!)
+   ============================================================================ */
+.sl-main {
+  padding-top: calc(92px + env(safe-area-inset-top, 0px));
+}
+
+.sl-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 64px;
+  row-gap: 48px;
+  align-items: center;
+  padding-top: 44px;
+  padding-bottom: 72px;
+}
+
+@media (min-width: 900px) {
+  .sl-hero {
+    grid-template-columns: 1fr 1.15fr;
+    padding-top: 56px;
+    padding-bottom: 84px;
+  }
+}
+
+/* Floating 3D Thread Canvas — guaranteed visible at z-index: 0 behind hero children at z-index: 1 */
+.sl-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side, #000 65%, transparent);
+  mask: radial-gradient(closest-side, #000 65%, transparent);
+}
+
+.sl-hero-content,
+.sl-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.sl-eye {
+  color: var(--g);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sl-h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  margin: 18px 0 22px;
+}
+
+.sl-h1 em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--a);
+  font-size: 1.12em;
+}
+
+.sl-h2 {
+  font-size: clamp(1.8rem, 4vw, 2.9rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin-bottom: 14px;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.sl-h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-wrap: pretty;
+}
+
+.sl-sub {
+  color: var(--m);
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+.sl-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 30px 0 18px;
+}
+
+.sl-small {
+  color: var(--m);
+  font-size: 0.875rem;
+}
+
+/* Floating 3D Card Stage */
+.sl-stage {
+  animation: sl-float 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes sl-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+.sl-app {
+  padding: 26px;
+  border-radius: 18px;
+  background: linear-gradient(
+    160deg,
+    rgba(195, 212, 92, 0.14),
+    rgba(20, 18, 16, 0.62) 55%,
+    rgba(245, 107, 234, 0.08)
+  );
+  transform: perspective(1200px) rotateY(var(--x, -11deg)) rotateX(var(--y, 3deg));
+  transition: transform 0.35s ease-out;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.sl-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.sl-node {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-top: 8px;
+  width: 72%;
+  background: rgba(5, 15, 18, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  font-size: 14px;
+  transition:
+    transform 0.4s ease,
+    border-radius 0.4s ease,
+    border-color 0.3s ease;
+}
+
+.sl-node small {
+  display: block;
+  color: var(--m);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.sl-node.r {
+  margin-left: auto;
+}
+
+.sl-node.hot {
+  border-color: var(--a);
+}
+
+.sl-node:hover {
+  transform: scale(1.03);
+  border-radius: 22px;
+  border-color: var(--g);
+}
+
+.sl-node.hot:hover {
+  border-color: var(--a);
+}
+
+.sl-link {
+  height: 20px;
+  width: 2px;
+  margin: 8px auto 0;
+  background: linear-gradient(var(--g), var(--a));
+}
+
+.sl-risk {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(20, 16, 18, 0.52)
+  );
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.sl-bar {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--line);
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.sl-bar i {
+  display: block;
+  width: 78%;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--g), var(--a));
+}
+
+.sl-tag {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 12px;
+  margin: 4px 4px 0 0;
+  color: var(--mint);
+  transition:
+    border-radius 0.4s ease,
+    border-color 0.3s ease;
+}
+
+.sl-tag:hover {
+  border-radius: 6px;
+  border-color: var(--a);
+}
+
+.sl-time {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--forest);
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--m);
+}
+
+.sl-time span {
+  padding-top: 8px;
+}
+
+.sl-time span:last-child {
+  color: var(--a);
+}
+
+.sl-log {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font: 12px/1.9 ui-monospace, monospace;
+  color: var(--m);
+}
+
+.sl-alert {
+  margin: -8px 0 0 auto;
+  width: 85%;
+  padding: 13px 16px;
+  position: relative;
+  border-color: rgba(245, 107, 234, 0.65);
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+/* ============================================================================
+   Sections — Clean, Consistent Vertical Rhythm & Padding
+   ============================================================================ */
+.sl-section {
+  padding-top: clamp(52px, 6.5vw, 80px);
+  padding-bottom: clamp(52px, 6.5vw, 80px);
+}
+
+.sl-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 32px;
+  margin-top: 44px;
+}
+
+.sl-cols > div {
+  border-top: 1px solid var(--forest);
+  padding-top: 20px;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.5s ease;
+}
+
+.sl-cols > div:hover {
+  transform: translateY(-6px);
+  border-top-color: var(--a);
+}
+
+.sl-cols p,
+.sl-cap p {
+  color: var(--m);
+  font-size: 15px;
+}
+
+.sl-cap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  column-gap: 56px;
+  row-gap: 44px;
+  margin-top: 44px;
+}
+
+.sl-cap > div {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.5s ease;
+}
+
+.sl-cap > div:hover {
+  transform: translateY(-6px);
+  border-top-color: var(--a);
+}
+
+.sl-viz {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sl-viz b {
+  height: 10px;
+  border-radius: 9px;
+  background: var(--forest);
+}
+
+.sl-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  margin-top: 44px;
+  gap: 24px 0;
+}
+
+.sl-steps > div {
+  padding-right: 22px;
+  padding-top: 18px;
+  border-top: 2px solid;
+  border-image: linear-gradient(90deg, var(--g), var(--forest)) 1;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sl-steps > div:hover {
+  transform: translateY(-6px);
+}
+
+.sl-show {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 36px;
+  padding: 36px;
+  margin-top: 40px;
+}
+
+.sl-show ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sl-show li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  transition: transform 0.4s ease;
+}
+
+.sl-show li:hover {
+  transform: translateX(6px);
+}
+
+.sl-final {
+  padding: 76px 28px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 30% 120%, #5a2454, transparent 65%),
+    radial-gradient(ellipse at 75% -20%, #3a4014, transparent 65%);
+}
+
+.sl-final .sl-h2 {
+  margin-inline: auto;
+}
+
+.sl-final p {
+  color: var(--m);
+  margin-bottom: 26px;
+}
+
+.sl-wolf3d {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 38vw, 400px);
+  margin-bottom: 16px;
+}
+
+.sl-footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+  padding-bottom: 60px;
+  font-size: 14px;
+  color: var(--m);
+  text-align: center;
+}
+
+.sl-footer .sl-logo {
+  justify-content: center;
+  color: var(--t);
+}
+
+.sl-footer p {
+  margin-top: 12px;
+}
+
+.sl-footer a:hover {
+  color: var(--t);
+}
+
+/* ============================================================================
+   Responsive Header & Mobile Spacing
+   ============================================================================ */
+@media (min-width: 700px) {
+  .sl-nav {
+    flex-wrap: nowrap;
+    column-gap: 12px;
+  }
+  .sl-links {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1000px) {
+  .sl-nav {
+    padding: 8px 10px 8px 14px;
+    column-gap: 8px;
+  }
+  .sl-logo {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    gap: 6px;
+  }
+  .sl-links a {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .sl-act {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .sl-act .sl-btn {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 699px) {
+  .sl-nav {
+    padding: 10px 14px;
+    border-radius: 24px;
+  }
+  .sl-links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sl-links a {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .sl-main {
+    padding-top: calc(134px + env(safe-area-inset-top, 0px));
+  }
+  .sl-hero {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+  .sl-app {
+    padding: 18px;
+    --x: 0deg;
+    --y: 0deg;
+  }
+  .sl-alert {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .sl-show {
+    padding: 22px;
+    gap: 24px;
+  }
+  .sl-final {
+    padding: 52px 20px;
+  }
+}
