@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.db.repository import get_in_memory_repository
 from app.main import create_app
+from app.services.realtime_session import get_realtime_session_manager
 
 TEST_JWT_SECRET = "sentinel-unit-test-secret-key-32bytes-minimum!"
 
@@ -48,11 +49,13 @@ def test_settings() -> Settings:
 def client(test_settings: Settings) -> Iterator[TestClient]:
     repo = get_in_memory_repository()
     repo.reset()
+    get_realtime_session_manager().reset()
     app = create_app(test_settings)
     app.dependency_overrides[get_settings] = lambda: test_settings
     with TestClient(app) as test_client:
         yield test_client
     repo.reset()
+    get_realtime_session_manager().reset()
 
 
 @pytest.fixture

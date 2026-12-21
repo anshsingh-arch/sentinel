@@ -10,8 +10,28 @@ from app.core.security import (
 )
 from app.db.repository import SentinelRepository, get_repository
 from app.schemas.common import WSTicketRequest, WSTicketResponse
+from app.schemas.profile import UserProfileItem, UserProfileUpdate
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.get("/me", response_model=UserProfileItem)
+async def get_my_profile(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+) -> UserProfileItem:
+    """Return the authenticated user's profile (identity derived strictly from JWT)."""
+    return repo.get_profile(user.user_id, role=user.role)
+
+
+@router.patch("/me", response_model=UserProfileItem)
+async def update_my_profile(
+    payload: UserProfileUpdate,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+) -> UserProfileItem:
+    """Update the authenticated user's retention and alert preferences."""
+    return repo.update_profile(user.user_id, payload)
 
 
 @router.post("/ws-ticket", response_model=WSTicketResponse)

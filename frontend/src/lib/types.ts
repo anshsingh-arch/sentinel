@@ -43,21 +43,71 @@ export interface DetectedTactic {
   playbook_ref_id?: string | null;
 }
 
+export interface SupportingMessageEvidence {
+  sequence_no: number;
+  domain: ThreatDomain;
+  tactic_code: string;
+  evidence_quote: string;
+  explanation: string;
+  prescam_tactic?: string | null;
+}
+
 export interface RiskAssessmentResult {
   assessment_id: string;
   conversation_id?: string | null;
   up_to_sequence_no: number;
   overall_score: number;
   severity: Severity;
+  detected_category?: ThreatDomain | "benign";
   confidence_band: ConfidenceBand;
+  confidence_score?: number;
   domain_scores: DomainScores;
   escalation_delta: number;
   detected_tactics: DetectedTactic[];
+  supporting_messages?: SupportingMessageEvidence[];
+  psychological_tactics?: string[];
   summary_explanation: string;
   recommended_actions: string[];
   degraded_mode: boolean;
   pipeline_version: string;
   created_at: string;
+}
+
+export type OCRLanguage = "en" | "hi" | "kn";
+
+export interface ExtractedChatMessage {
+  sequence_no: number;
+  speaker_name?: string | null;
+  sender_role: SenderRole;
+  timestamp_raw?: string | null;
+  content: string;
+  confidence: number;
+}
+
+export interface ScreenshotExtractResponse {
+  upload_id: string;
+  mime_type: string;
+  width: number;
+  height: number;
+  file_size_bytes: number;
+  ocr_engine: string;
+  language: OCRLanguage;
+  raw_extracted_text: string;
+  messages: ExtractedChatMessage[];
+  quality_warnings: string[];
+  retained: boolean;
+  temp_file_deleted: boolean;
+  storage_path?: string | null;
+  retention_policy: string;
+}
+
+export interface ScreenshotAnalyseResponse {
+  upload_id?: string | null;
+  raw_extracted_text: string;
+  corrected_messages: ExtractedChatMessage[];
+  assessment: RiskAssessmentResult;
+  retained: boolean;
+  temp_file_deleted: boolean;
 }
 
 export interface ConversationSummary {
@@ -106,7 +156,53 @@ export interface WSTicketResponse {
   ws_path: string;
 }
 
+export interface SessionDetailResponse {
+  session_id: string;
+  title: string;
+  status: "active" | "ended";
+  message_count: number;
+  latest_risk_score: number;
+  latest_severity: Severity;
+  current_stage: string;
+  active_connections: number;
+  messages: MessageItem[];
+  latest_assessment?: RiskAssessmentResult | null;
+  ws_path: string;
+  ticket?: string | null;
+  ticket_expires_in_seconds?: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LiveFindingEvent {
+  sequence_no: number;
+  domain: ThreatDomain;
+  tactic_code: string;
+  evidence_quote: string;
+  explanation: string;
+  prescam_tactic?: string | null;
+}
+
+export interface LiveRiskChangeEvent {
+  sequence_no: number;
+  previous_score: number;
+  new_score: number;
+  previous_severity: Severity;
+  new_severity: Severity;
+  delta: number;
+  reason: string;
+}
+
 export type WSServerEvent =
+  | {
+      type: "message.received";
+      session_id: string;
+      client_msg_id: string;
+      sequence_no: number;
+      sender_role: SenderRole;
+      content_redacted: string;
+      duplicate: boolean;
+    }
   | { type: "analysis.started"; assessment_id: string; sequence_no: number }
   | {
       type: "analysis.partial";
@@ -115,7 +211,32 @@ export type WSServerEvent =
       provisional_score: number;
       flags: string[];
     }
+  | {
+      type: "analysis.progress";
+      assessment_id: string;
+      sequence_no: number;
+      step: "heuristics" | "multiturn_stage" | "ml_and_rag" | "scoring";
+      percent_complete: number;
+    }
+  | {
+      type: "analysis.updated";
+      assessment_id: string;
+      sequence_no: number;
+      conversation_stage: string;
+      psychological_tactics: string[];
+      provisional_score: number;
+    }
+  | ({ type: "risk.changed" } & LiveRiskChangeEvent)
+  | ({ type: "finding.detected" } & LiveFindingEvent)
   | { type: "analysis.completed"; assessment: RiskAssessmentResult }
+  | {
+      type: "analysis.failed";
+      assessment_id: string;
+      sequence_no: number;
+      code: string;
+      message: string;
+      recoverable: boolean;
+    }
   | { type: "alert.triggered"; alert: AlertItem }
   | { type: "error"; code: string; message: string }
   | { type: "pong"; ts: number };

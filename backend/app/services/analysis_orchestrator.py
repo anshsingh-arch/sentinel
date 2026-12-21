@@ -11,8 +11,10 @@ from app.ai.classifier import ThreatClassifier, build_threat_classifier
 from app.ai.embeddings import build_embedding_provider
 from app.ai.heuristics import evaluate_heuristics
 from app.ai.llm_reasoner import LLMReasoner, LLMReasoningOutput, build_llm_reasoner
+from app.ai.multiturn import analyze_multiturn_conversation
 from app.ai.pii_redactor import redact_pii
 from app.ai.preprocessor import preprocess_text
+from app.ai.rag import FraudKnowledgeGraph, FraudKnowledgeStore, FraudRAGPipeline
 from app.ai.rag_retriever import PlaybookRAGRetriever, RetrievedPlaybook
 from app.ai.risk_scorer import compute_risk_assessment
 from app.core.config import Settings, get_settings
@@ -20,6 +22,7 @@ from app.db.repository import SentinelRepository
 from app.schemas.alert import AlertItem
 from app.schemas.common import ThreatDomain
 from app.schemas.conversation import MessageCreate, RiskAssessmentResult
+from app.schemas.multiturn import MultiTurnIntelligence
 
 logger = logging.getLogger(__name__)
 
@@ -35,10 +38,16 @@ class AnalysisOrchestrator:
         classifier: ThreatClassifier,
         rag_retriever: PlaybookRAGRetriever,
         llm_reasoner: LLMReasoner,
+        fraud_rag_pipeline: FraudRAGPipeline | None = None,
     ) -> None:
         self._classifier = classifier
         self._rag_retriever = rag_retriever
         self._llm_reasoner = llm_reasoner
+        self._fraud_rag = fraud_rag_pipeline
+
+    @property
+    def fraud_rag(self) -> FraudRAGPipeline | None:
+        return self._fraud_rag
 
     async def _run_pipeline(
         self,
@@ -105,7 +114,7 @@ class AnalysisOrchestrator:
             }
 
         # Stage 5: Weighted aggregation + critical override floors
-        return compute_risk_assessment(
+        assessment = compute_risk_assessment(
             hits,
             up_to_sequence_no=up_to_sequence_no,
             conversation_id=conversation_id,
@@ -117,6 +126,25 @@ class AnalysisOrchestrator:
             playbook_refs_by_tactic=playbook_refs,
             degraded_mode=degraded_mode,
         )
+        # Stage 6: Multi-turn stage progression, timeline, early-warning & next-action forecast
+        assessment.multiturn = analyze_multiturn_conversation(prepared_window)
+
+        # Stage 7: Verified Fraud Intelligence RAG & PostgreSQL Knowledge Graph enrichment
+        if self._fraud_rag is not None:
+            try:
+                assessment.rag_intelligence = await self._fraud_rag.enrich_analysis(
+                    hits,
+                    detected_category=assessment.detected_category,
+                    redacted_window_text=window_text,
+                    top_k=3,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Stage 7 RAG intelligence failed; degrading gracefully: %s",
+                    type(exc).__name__,
+                )
+
+        return assessment
 
     async def analyze_ephemeral(
         self,
@@ -141,6 +169,23 @@ class AnalysisOrchestrator:
             conversation_id=None,
             previous_overall_score=None,
         )
+
+    def compute_conversation_timeline(
+        self,
+        repo: SentinelRepository,
+        user_id: UUID,
+        conversation_id: UUID,
+        *,
+        window_size: int = 50,
+    ) -> MultiTurnIntelligence:
+        """Compute causal multi-turn timeline, stage progression, and early warnings."""
+        detail = repo.get_conversation(user_id, conversation_id)
+        window = detail.messages[-window_size:]
+        prepared: list[tuple[int, str, str]] = [
+            (msg.sequence_no, msg.sender_role, preprocess_text(msg.content_redacted).normalized)
+            for msg in window
+        ]
+        return analyze_multiturn_conversation(prepared)
 
     def compute_fast_preview(
         self,
@@ -235,10 +280,19 @@ class AnalysisOrchestrator:
 def build_analysis_orchestrator(settings: Settings) -> AnalysisOrchestrator:
     """Construct an AnalysisOrchestrator wired to the configured providers."""
     embedder = build_embedding_provider(settings)
+    knowledge_store = FraudKnowledgeStore(
+        embedder=embedder,
+        embedding_model=settings.hf_embedding_model,
+    )
+    knowledge_graph = FraudKnowledgeGraph()
     return AnalysisOrchestrator(
         classifier=build_threat_classifier(settings),
         rag_retriever=PlaybookRAGRetriever(embedder=embedder),
         llm_reasoner=build_llm_reasoner(settings),
+        fraud_rag_pipeline=FraudRAGPipeline(
+            store=knowledge_store,
+            graph=knowledge_graph,
+        ),
     )
 
 

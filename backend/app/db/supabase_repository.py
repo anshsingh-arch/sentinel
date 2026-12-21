@@ -34,8 +34,10 @@ from app.schemas.conversation import (
     MessageItem,
     RiskAssessmentResult,
 )
+from app.schemas.dashboard import DashboardStats, SeverityBreakdown
 from app.schemas.evidence import EvidenceItem, EvidenceUploadURLRequest
 from app.schemas.playbook import PlaybookIngestChunk, PlaybookItem
+from app.schemas.profile import UserProfileItem, UserProfileUpdate
 
 _SEVERITY_ORDER: list[Severity] = ["LOW", "MODERATE", "HIGH", "CRITICAL"]
 
@@ -84,6 +86,71 @@ class SupabaseRepository:
         return self._system_client
 
     # -------------------------------------------------------------------------
+    # Health & User Profile operations (RLS-enforced via _user_client)
+    # -------------------------------------------------------------------------
+    def ping_health(self) -> bool:
+        try:
+            client = self._system_client or self._user_client
+            client.table("threat_knowledge_chunks").select("id").limit(1).execute()
+            return True
+        except Exception:
+            return False
+
+    def get_profile(self, user_id: UUID, *, role: str = "user") -> UserProfileItem:
+        rows = _as_rows(
+            self._user_client.table("profiles")
+            .select("*")
+            .eq("id", str(user_id))
+            .limit(1)
+            .execute()
+            .data
+        )
+        if not rows:
+            raise SentinelAPIError(
+                code="PROFILE_NOT_FOUND",
+                message="User profile not found.",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        r = rows[0]
+        return UserProfileItem(
+            id=UUID(str(r["id"])),
+            role=r.get("role", "user"),
+            retention_days=int(r.get("retention_days", 30)),
+            ephemeral_default=bool(r.get("ephemeral_default", False)),
+            alert_preferences=dict(r.get("alert_preferences") or {}),
+            created_at=datetime.fromisoformat(str(r["created_at"])),
+            updated_at=datetime.fromisoformat(str(r["updated_at"])),
+        )
+
+    def update_profile(self, user_id: UUID, payload: UserProfileUpdate) -> UserProfileItem:
+        updates = payload.model_dump(exclude_none=True)
+        if not updates:
+            return self.get_profile(user_id)
+        rows = _as_rows(
+            self._user_client.table("profiles")
+            .update(updates)
+            .eq("id", str(user_id))
+            .execute()
+            .data
+        )
+        if not rows:
+            raise SentinelAPIError(
+                code="PROFILE_NOT_FOUND",
+                message="User profile not found.",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        r = rows[0]
+        return UserProfileItem(
+            id=UUID(str(r["id"])),
+            role=r.get("role", "user"),
+            retention_days=int(r.get("retention_days", 30)),
+            ephemeral_default=bool(r.get("ephemeral_default", False)),
+            alert_preferences=dict(r.get("alert_preferences") or {}),
+            created_at=datetime.fromisoformat(str(r["created_at"])),
+            updated_at=datetime.fromisoformat(str(r["updated_at"])),
+        )
+
+    # -------------------------------------------------------------------------
     # User-scoped operations (RLS-enforced via _user_client)
     # -------------------------------------------------------------------------
     def create_conversation(
@@ -116,6 +183,7 @@ class SupabaseRepository:
         self,
         user_id: UUID,
         limit: int = 20,
+        offset: int = 0,
         min_severity: Severity | None = None,
     ) -> list[ConversationSummary]:
         query = (
@@ -123,13 +191,28 @@ class SupabaseRepository:
             .select("*")
             .eq("user_id", str(user_id))
             .order("updated_at", desc=True)
-            .limit(limit)
+            .range(offset, offset + limit - 1)
         )
         if min_severity is not None:
             allowed = _SEVERITY_ORDER[_SEVERITY_ORDER.index(min_severity) :]
             query = query.in_("latest_severity", allowed)
         rows = _as_rows(query.execute().data)
         return [_row_to_summary(row) for row in rows]
+
+    def count_conversations(
+        self,
+        user_id: UUID,
+        min_severity: Severity | None = None,
+    ) -> int:
+        query = (
+            self._user_client.table("conversations")
+            .select("id")
+            .eq("user_id", str(user_id))
+        )
+        if min_severity is not None:
+            allowed = _SEVERITY_ORDER[_SEVERITY_ORDER.index(min_severity) :]
+            query = query.in_("latest_severity", allowed)
+        return len(_as_rows(query.execute().data))
 
     def get_conversation(self, user_id: UUID, conversation_id: UUID) -> ConversationDetail:
         conv_rows = _as_rows(
@@ -198,6 +281,45 @@ class SupabaseRepository:
         inserted = _as_rows(self._user_client.table("messages").insert(records).execute().data)
         return [_row_to_message(r) for r in inserted]
 
+    def list_messages(
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[MessageItem], int]:
+        detail = self.get_conversation(user_id, conversation_id)
+        rows = _as_rows(
+            self._user_client.table("messages")
+            .select("*")
+            .eq("conversation_id", str(conversation_id))
+            .eq("user_id", str(user_id))
+            .order("sequence_no", desc=False)
+            .range(offset, offset + limit - 1)
+            .execute()
+            .data
+        )
+        return [_row_to_message(r) for r in rows], detail.message_count
+
+    def get_assessment(self, user_id: UUID, assessment_id: UUID) -> RiskAssessmentResult:
+        rows = _as_rows(
+            self._user_client.table("risk_assessments")
+            .select("*, detected_tactics(*)")
+            .eq("id", str(assessment_id))
+            .eq("user_id", str(user_id))
+            .limit(1)
+            .execute()
+            .data
+        )
+        if not rows:
+            raise SentinelAPIError(
+                code="ANALYSIS_NOT_FOUND",
+                message="Analysis record not found.",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        return _row_to_assessment(rows[0])
+
     def list_assessments(
         self, user_id: UUID, conversation_id: UUID
     ) -> list[RiskAssessmentResult]:
@@ -211,6 +333,65 @@ class SupabaseRepository:
             .data
         )
         return [_row_to_assessment(r) for r in rows]
+
+    def list_history(
+        self, user_id: UUID, *, limit: int = 20, offset: int = 0
+    ) -> tuple[list[RiskAssessmentResult], int]:
+        all_rows = _as_rows(
+            self._user_client.table("risk_assessments")
+            .select("*, detected_tactics(*)")
+            .eq("user_id", str(user_id))
+            .order("created_at", desc=True)
+            .execute()
+            .data
+        )
+        total = len(all_rows)
+        page = [_row_to_assessment(r) for r in all_rows[offset : offset + limit]]
+        return page, total
+
+    def get_dashboard_stats(self, user_id: UUID) -> DashboardStats:
+        convs = _as_rows(
+            self._user_client.table("conversations")
+            .select("latest_severity, message_count")
+            .eq("user_id", str(user_id))
+            .execute()
+            .data
+        )
+        assessments, total_analyses = self.list_history(user_id, limit=500, offset=0)
+        open_alerts = len(self.list_alerts(user_id, status_filter="open"))
+        breakdown = SeverityBreakdown(
+            LOW=sum(1 for c in convs if c.get("latest_severity") == "LOW"),
+            MODERATE=sum(1 for c in convs if c.get("latest_severity") == "MODERATE"),
+            HIGH=sum(1 for c in convs if c.get("latest_severity") == "HIGH"),
+            CRITICAL=sum(1 for c in convs if c.get("latest_severity") == "CRITICAL"),
+        )
+        if assessments:
+            n = len(assessments)
+            avg = DomainScores(
+                financial_scam=round(
+                    sum(a.domain_scores.financial_scam for a in assessments) / n
+                ),
+                honey_trap=round(sum(a.domain_scores.honey_trap for a in assessments) / n),
+                sextortion=round(sum(a.domain_scores.sextortion for a in assessments) / n),
+                psychological_manipulation=round(
+                    sum(a.domain_scores.psychological_manipulation for a in assessments) / n
+                ),
+            )
+            latest_scan = assessments[0].created_at
+        else:
+            avg = DomainScores()
+            latest_scan = None
+
+        return DashboardStats(
+            total_conversations=len(convs),
+            total_messages=sum(int(c.get("message_count", 0)) for c in convs),
+            total_analyses=total_analyses,
+            open_alerts=open_alerts,
+            high_risk_conversations=breakdown.HIGH + breakdown.CRITICAL,
+            severity_breakdown=breakdown,
+            domain_averages=avg,
+            latest_scan_at=latest_scan,
+        )
 
     def list_alerts(
         self,

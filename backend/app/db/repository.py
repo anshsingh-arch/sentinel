@@ -27,12 +27,24 @@ from app.schemas.conversation import (
     MessageItem,
     RiskAssessmentResult,
 )
+from app.schemas.dashboard import DashboardStats, SeverityBreakdown
 from app.schemas.evidence import EvidenceItem, EvidenceUploadURLRequest
 from app.schemas.playbook import PlaybookIngestChunk, PlaybookItem
+from app.schemas.profile import UserProfileItem, UserProfileUpdate
 
 
 class SentinelRepository(Protocol):
     """Persistence contract implemented by InMemoryRepository and SupabaseRepository."""
+
+    def ping_health(self) -> bool: ...
+
+    def get_profile(
+        self, user_id: UUID, *, role: str = "user"
+    ) -> UserProfileItem: ...
+
+    def update_profile(
+        self, user_id: UUID, payload: UserProfileUpdate
+    ) -> UserProfileItem: ...
 
     def create_conversation(
         self, user_id: UUID, payload: ConversationCreate
@@ -42,8 +54,15 @@ class SentinelRepository(Protocol):
         self,
         user_id: UUID,
         limit: int = 20,
+        offset: int = 0,
         min_severity: Severity | None = None,
     ) -> list[ConversationSummary]: ...
+
+    def count_conversations(
+        self,
+        user_id: UUID,
+        min_severity: Severity | None = None,
+    ) -> int: ...
 
     def get_conversation(self, user_id: UUID, conversation_id: UUID) -> ConversationDetail: ...
 
@@ -56,6 +75,15 @@ class SentinelRepository(Protocol):
         messages: list[MessageCreate],
     ) -> list[MessageItem]: ...
 
+    def list_messages(
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[MessageItem], int]: ...
+
     def save_assessment(
         self,
         user_id: UUID,
@@ -63,9 +91,19 @@ class SentinelRepository(Protocol):
         assessment: RiskAssessmentResult,
     ) -> RiskAssessmentResult: ...
 
+    def get_assessment(
+        self, user_id: UUID, assessment_id: UUID
+    ) -> RiskAssessmentResult: ...
+
     def list_assessments(
         self, user_id: UUID, conversation_id: UUID
     ) -> list[RiskAssessmentResult]: ...
+
+    def list_history(
+        self, user_id: UUID, *, limit: int = 20, offset: int = 0
+    ) -> tuple[list[RiskAssessmentResult], int]: ...
+
+    def get_dashboard_stats(self, user_id: UUID) -> DashboardStats: ...
 
     def list_alerts(
         self,
@@ -193,10 +231,41 @@ class InMemoryRepository:
     """Thread-safe-enough single-process store mirroring Supabase RLS semantics for dev/tests."""
 
     def __init__(self) -> None:
+        self._profiles: dict[UUID, UserProfileItem] = {}
         self._conversations: dict[UUID, _StoredConversation] = {}
         self._alerts: dict[UUID, tuple[UUID, AlertItem]] = {}
         self._evidence: dict[UUID, tuple[UUID, EvidenceItem]] = {}
         self._playbooks: dict[tuple[str, str], PlaybookItem] = _seed_default_playbooks()
+
+    def ping_health(self) -> bool:
+        return True
+
+    def get_profile(self, user_id: UUID, *, role: str = "user") -> UserProfileItem:
+        existing = self._profiles.get(user_id)
+        if existing is not None:
+            return existing
+        now = datetime.now(UTC)
+        profile = UserProfileItem(
+            id=user_id,
+            role="analyst_admin" if role == "analyst_admin" else "user",
+            created_at=now,
+            updated_at=now,
+        )
+        self._profiles[user_id] = profile
+        return profile
+
+    def update_profile(self, user_id: UUID, payload: UserProfileUpdate) -> UserProfileItem:
+        current = self.get_profile(user_id)
+        updates: dict[str, object] = {"updated_at": datetime.now(UTC)}
+        if payload.retention_days is not None:
+            updates["retention_days"] = payload.retention_days
+        if payload.ephemeral_default is not None:
+            updates["ephemeral_default"] = payload.ephemeral_default
+        if payload.alert_preferences is not None:
+            updates["alert_preferences"] = payload.alert_preferences
+        updated = current.model_copy(update=updates)
+        self._profiles[user_id] = updated
+        return updated
 
     def _require_owned_conversation(
         self, user_id: UUID, conversation_id: UUID
@@ -235,6 +304,7 @@ class InMemoryRepository:
         self,
         user_id: UUID,
         limit: int = 20,
+        offset: int = 0,
         min_severity: Severity | None = None,
     ) -> list[ConversationSummary]:
         min_rank = _SEVERITY_RANK[min_severity] if min_severity else 0
@@ -256,8 +326,20 @@ class InMemoryRepository:
                 created_at=c.created_at,
                 updated_at=c.updated_at,
             )
-            for c in owned[:limit]
+            for c in owned[offset : offset + limit]
         ]
+
+    def count_conversations(
+        self,
+        user_id: UUID,
+        min_severity: Severity | None = None,
+    ) -> int:
+        min_rank = _SEVERITY_RANK[min_severity] if min_severity else 0
+        return sum(
+            1
+            for c in self._conversations.values()
+            if c.user_id == user_id and _SEVERITY_RANK[c.latest_severity] >= min_rank
+        )
 
     def get_conversation(self, user_id: UUID, conversation_id: UUID) -> ConversationDetail:
         c = self._require_owned_conversation(user_id, conversation_id)
@@ -319,6 +401,18 @@ class InMemoryRepository:
         c.updated_at = now
         return created
 
+    def list_messages(
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[MessageItem], int]:
+        c = self._require_owned_conversation(user_id, conversation_id)
+        total = len(c.messages)
+        return list(c.messages[offset : offset + limit]), total
+
     def save_assessment(
         self,
         user_id: UUID,
@@ -332,11 +426,82 @@ class InMemoryRepository:
         c.updated_at = datetime.now(UTC)
         return assessment
 
+    def get_assessment(self, user_id: UUID, assessment_id: UUID) -> RiskAssessmentResult:
+        for conv in self._conversations.values():
+            if conv.user_id != user_id:
+                continue
+            for assessment in conv.assessments:
+                if assessment.assessment_id == assessment_id:
+                    return assessment
+        raise SentinelAPIError(
+            code="ANALYSIS_NOT_FOUND",
+            message="Analysis record not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+
     def list_assessments(
         self, user_id: UUID, conversation_id: UUID
     ) -> list[RiskAssessmentResult]:
         c = self._require_owned_conversation(user_id, conversation_id)
         return list(c.assessments)
+
+    def list_history(
+        self, user_id: UUID, *, limit: int = 20, offset: int = 0
+    ) -> tuple[list[RiskAssessmentResult], int]:
+        all_items: list[RiskAssessmentResult] = []
+        for conv in self._conversations.values():
+            if conv.user_id == user_id:
+                all_items.extend(conv.assessments)
+        all_items.sort(key=lambda a: a.created_at, reverse=True)
+        return all_items[offset : offset + limit], len(all_items)
+
+    def get_dashboard_stats(self, user_id: UUID) -> DashboardStats:
+        from app.schemas.conversation import DomainScores
+
+        owned = [c for c in self._conversations.values() if c.user_id == user_id]
+        all_assessments: list[RiskAssessmentResult] = [
+            a for c in owned for a in c.assessments
+        ]
+        breakdown = SeverityBreakdown(
+            LOW=sum(1 for c in owned if c.latest_severity == "LOW"),
+            MODERATE=sum(1 for c in owned if c.latest_severity == "MODERATE"),
+            HIGH=sum(1 for c in owned if c.latest_severity == "HIGH"),
+            CRITICAL=sum(1 for c in owned if c.latest_severity == "CRITICAL"),
+        )
+        if all_assessments:
+            n = len(all_assessments)
+            avg = DomainScores(
+                financial_scam=round(
+                    sum(a.domain_scores.financial_scam for a in all_assessments) / n
+                ),
+                honey_trap=round(
+                    sum(a.domain_scores.honey_trap for a in all_assessments) / n
+                ),
+                sextortion=round(
+                    sum(a.domain_scores.sextortion for a in all_assessments) / n
+                ),
+                psychological_manipulation=round(
+                    sum(a.domain_scores.psychological_manipulation for a in all_assessments) / n
+                ),
+            )
+            latest_scan = max(a.created_at for a in all_assessments)
+        else:
+            avg = DomainScores()
+            latest_scan = None
+
+        open_alerts = sum(
+            1 for owner_id, a in self._alerts.values() if owner_id == user_id and a.status == "open"
+        )
+        return DashboardStats(
+            total_conversations=len(owned),
+            total_messages=sum(len(c.messages) for c in owned),
+            total_analyses=len(all_assessments),
+            open_alerts=open_alerts,
+            high_risk_conversations=breakdown.HIGH + breakdown.CRITICAL,
+            severity_breakdown=breakdown,
+            domain_averages=avg,
+            latest_scan_at=latest_scan,
+        )
 
     def list_alerts(
         self,
@@ -421,6 +586,7 @@ class InMemoryRepository:
         return len(chunks)
 
     def reset(self) -> None:
+        self._profiles.clear()
         self._conversations.clear()
         self._alerts.clear()
         self._evidence.clear()

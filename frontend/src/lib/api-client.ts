@@ -4,9 +4,14 @@ import type {
   AlertStatus,
   ConversationDetail,
   ConversationSummary,
+  ExtractedChatMessage,
   MessageCreate,
+  OCRLanguage,
   PlaybookItem,
   RiskAssessmentResult,
+  ScreenshotAnalyseResponse,
+  ScreenshotExtractResponse,
+  SessionDetailResponse,
   SourceChannel,
   ThreatDomain,
   WSTicketResponse,
@@ -28,7 +33,7 @@ export class APIError extends Error {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getAccessToken();
   const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type") && init.body) {
+  if (!headers.has("Content-Type") && init.body && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
   if (token) {
@@ -44,9 +49,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     let code = "HTTP_ERROR";
     let message = `Request failed (${res.status})`;
     try {
-      const body = (await res.json()) as { error?: { code?: string; message?: string } };
+      const body = (await res.json()) as {
+        error?: { code?: string; message?: string };
+        detail?: string;
+      };
       if (body.error?.code) code = body.error.code;
       if (body.error?.message) message = body.error.message;
+      else if (typeof body.detail === "string") message = body.detail;
     } catch {
       // keep default error message
     }
@@ -114,4 +123,48 @@ export const sentinelApi = {
 
   listPlaybooks: (domain?: ThreatDomain) =>
     request<PlaybookItem[]>(`/api/v1/playbooks${domain ? `?domain=${domain}` : ""}`),
+
+  extractScreenshot: (file: File, language: OCRLanguage = "en", retainImage = false) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("language", language);
+    form.append("retain_image", String(retainImage));
+    return request<ScreenshotExtractResponse>("/api/v1/screenshots/extract", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  analyseScreenshot: (payload: {
+    upload_id?: string | null;
+    raw_extracted_text: string;
+    messages: ExtractedChatMessage[];
+    retain_image: boolean;
+  }) =>
+    request<ScreenshotAnalyseResponse>("/api/v1/screenshots/analyse", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  createRealtimeSession: (title: string) =>
+    request<SessionDetailResponse>("/api/v1/sessions", {
+      method: "POST",
+      body: JSON.stringify({ title }),
+    }),
+
+  getRealtimeSession: (sessionId: string) =>
+    request<SessionDetailResponse>(`/api/v1/sessions/${sessionId}`),
+
+  resumeRealtimeSession: (sessionId: string) =>
+    request<SessionDetailResponse>(`/api/v1/sessions/${sessionId}/resume`, {
+      method: "POST",
+    }),
+
+  endRealtimeSession: (sessionId: string) =>
+    request<SessionDetailResponse>(`/api/v1/sessions/${sessionId}/end`, {
+      method: "POST",
+    }),
+
+  deleteRealtimeSession: (sessionId: string) =>
+    request<void>(`/api/v1/sessions/${sessionId}`, { method: "DELETE" }),
 };

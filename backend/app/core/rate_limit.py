@@ -51,7 +51,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        if request.url.path.endswith("/health"):
+        if request.url.path.endswith("/health") or request.url.path.endswith("/ready"):
             return await call_next(request)
 
         client_host = request.client.host if request.client else "unknown"

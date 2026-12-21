@@ -17,6 +17,8 @@ from app.schemas.conversation import (
     PaginatedConversations,
     RiskAssessmentResult,
 )
+from app.schemas.dashboard import PaginatedMessages
+from app.schemas.multiturn import MultiTurnIntelligence
 from app.services.analysis_orchestrator import (
     AnalysisOrchestrator,
     get_analysis_orchestrator,
@@ -38,13 +40,17 @@ async def create_conversation(
 @router.get("", response_model=PaginatedConversations)
 async def list_conversations(
     limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     min_severity: Severity | None = Query(default=None),
     user: AuthenticatedUser = Depends(get_current_user),
     repo: SentinelRepository = Depends(get_repository),
 ) -> PaginatedConversations:
-    """List conversations belonging to the authenticated user."""
-    items = repo.list_conversations(user.user_id, limit=limit, min_severity=min_severity)
-    return PaginatedConversations(items=items, total=len(items))
+    """List conversations belonging to the authenticated user with pagination."""
+    items = repo.list_conversations(
+        user.user_id, limit=limit, offset=offset, min_severity=min_severity
+    )
+    total = repo.count_conversations(user.user_id, min_severity=min_severity)
+    return PaginatedConversations(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.get("/{conversation_id}", response_model=ConversationDetail)
@@ -90,6 +96,27 @@ async def append_messages(
     )
 
 
+@router.get("/{conversation_id}/messages", response_model=PaginatedMessages)
+async def list_messages(
+    conversation_id: UUID,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+) -> PaginatedMessages:
+    """List paginated redacted messages for an owned conversation."""
+    items, total = repo.list_messages(
+        user.user_id, conversation_id, limit=limit, offset=offset
+    )
+    return PaginatedMessages(
+        conversation_id=conversation_id,
+        items=items,
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
 @router.get("/{conversation_id}/assessments", response_model=list[RiskAssessmentResult])
 async def list_assessments(
     conversation_id: UUID,
@@ -98,6 +125,20 @@ async def list_assessments(
 ) -> list[RiskAssessmentResult]:
     """Return historical risk assessment snapshots for an owned conversation."""
     return repo.list_assessments(user.user_id, conversation_id)
+
+
+@router.get("/{conversation_id}/timeline", response_model=MultiTurnIntelligence)
+async def get_conversation_timeline(
+    conversation_id: UUID,
+    window_size: int = Query(default=50, ge=1, le=200),
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+    orchestrator: AnalysisOrchestrator = Depends(get_analysis_orchestrator),
+) -> MultiTurnIntelligence:
+    """Return causal multi-turn risk timeline, stage progression, and early warnings."""
+    return orchestrator.compute_conversation_timeline(
+        repo, user.user_id, conversation_id, window_size=window_size
+    )
 
 
 @router.get("/{conversation_id}/report", response_model=IncidentReport)

@@ -43,20 +43,27 @@ class JWTVerifier:
             alg = str(header.get("alg", ""))
             payload: dict[str, Any]
 
+            decode_kwargs: dict[str, Any] = {
+                "audience": self._settings.supabase_jwt_audience,
+                "options": {"require": ["exp", "sub"]},
+            }
+            if self._settings.effective_jwt_issuer:
+                decode_kwargs["issuer"] = self._settings.effective_jwt_issuer
+
             if alg in ("RS256", "ES256") and self._jwks_client is not None:
                 signing_key = self._jwks_client.get_signing_key_from_jwt(token)
                 payload = jwt.decode(
                     token,
                     signing_key.key,
                     algorithms=[alg],
-                    audience=self._settings.supabase_jwt_audience,
+                    **decode_kwargs,
                 )
             elif alg == "HS256" and self._settings.supabase_jwt_secret:
                 payload = jwt.decode(
                     token,
                     self._settings.supabase_jwt_secret,
                     algorithms=["HS256"],
-                    audience=self._settings.supabase_jwt_audience,
+                    **decode_kwargs,
                 )
             else:
                 raise SentinelAPIError(
@@ -149,12 +156,15 @@ def get_ws_ticket_store() -> WSTicketStore:
     return _ws_ticket_store
 
 
-@lru_cache(maxsize=4)
-def _cached_jwt_verifier(jwks_url: str, jwt_secret: str, audience: str) -> JWTVerifier:
+@lru_cache(maxsize=8)
+def _cached_jwt_verifier(
+    jwks_url: str, jwt_secret: str, audience: str, issuer: str
+) -> JWTVerifier:
     settings = Settings(
         supabase_jwks_url=jwks_url,
         supabase_jwt_secret=jwt_secret,
         supabase_jwt_audience=audience,
+        supabase_jwt_issuer=issuer,
     )
     return JWTVerifier(settings)
 
@@ -164,6 +174,7 @@ def get_jwt_verifier(settings: Settings = Depends(get_settings)) -> JWTVerifier:
         settings.effective_jwks_url,
         settings.supabase_jwt_secret,
         settings.supabase_jwt_audience,
+        settings.effective_jwt_issuer,
     )
 
 

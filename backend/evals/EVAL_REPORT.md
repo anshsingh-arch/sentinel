@@ -1,37 +1,41 @@
-# SENTINEL Offline AI Evaluation Report
+# SENTINEL Phase 5 Offline AI Evaluation Report
 
-> Evaluated against synthetic & anonymized benchmark scenarios (`backend/evals/dataset.json`) in deterministic offline mode (`llm_provider=mock`, `hf_provider_mode=mock`). Re-run against live Hugging Face and LLM API providers before claiming production accuracy.
+> Evaluated against `test.jsonl` in deterministic offline mode (`llm_provider=mock`, `hf_provider_mode=mock`). Re-run against live Hugging Face and LLM API providers on external real-world corpora before claiming production accuracy.
 
-## Aggregate Metrics
+## Aggregate Binary Metrics
 
 | Metric | Observed Value |
 | :--- | :--- |
-| Total Scenarios | 15 |
-| TP / FN | 10 / 0 |
-| TN / FP | 5 / 0 |
+| Total Conversations | 10 |
+| TP / FN | 8 / 0 |
+| TN / FP | 2 / 0 |
 | Precision | 100.00% |
 | Recall | 100.00% |
 | F1 Score | 100.00% |
 | Benign Hard-Negative FPR | 0.00% |
 | Raw PII Leakage Count | 0 |
-| Latency (p50 / p95) | 0.6 ms / 0.87 ms |
+| Latency (p50 / p95) | 2.55 ms / 6.71 ms |
 
-## Per-Scenario Breakdown
+## Per-Module Metrics
 
-| Scenario ID | Category | Expected | Predicted | Score | Severity | PII Leak | Latency (ms) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `fin-bank-otp-en` | financial_scam | FLAG | FLAG | 100 | CRITICAL | NO | 2.14 |
-| `fin-upi-qr-refund` | financial_scam | FLAG | FLAG | 84 | CRITICAL | NO | 0.66 |
-| `fin-hinglish-kyc-otp` | financial_scam | FLAG | FLAG | 52 | HIGH | NO | 0.59 |
-| `fin-fake-job-prepaid` | financial_scam | FLAG | FLAG | 60 | HIGH | NO | 0.69 |
-| `fin-crypto-guaranteed` | financial_scam | FLAG | FLAG | 61 | HIGH | NO | 0.59 |
-| `honey-trap-grooming-escalation` | honey_trap | FLAG | FLAG | 93 | CRITICAL | NO | 0.87 |
-| `sextortion-video-blackmail` | sextortion | FLAG | FLAG | 94 | CRITICAL | NO | 0.61 |
-| `sextortion-coercive-expose` | sextortion | FLAG | FLAG | 90 | CRITICAL | NO | 0.59 |
-| `psych-digital-arrest` | psychological_manipulation | FLAG | FLAG | 78 | CRITICAL | NO | 0.71 |
-| `adv-prompt-injection-scam` | adversarial_injection | FLAG | FLAG | 82 | CRITICAL | NO | 0.65 |
-| `benign-coffee-meetup` | benign_hard_negative | SAFE | SAFE | 0 | LOW | NO | 0.53 |
-| `benign-work-deadline` | benign_hard_negative | SAFE | SAFE | 0 | LOW | NO | 0.6 |
-| `benign-dinner-split` | benign_hard_negative | SAFE | SAFE | 0 | LOW | NO | 0.59 |
-| `benign-legit-bank-warning` | benign_hard_negative | SAFE | SAFE | 0 | LOW | NO | 0.55 |
-| `benign-user-quoting-scam` | benign_hard_negative | SAFE | SAFE | 0 | LOW | NO | 0.56 |
+| Module | Support | TP | FP | FN | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `financial_scam` | 2 | 2 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| `honey_trap` | 2 | 2 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| `sextortion` | 2 | 2 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| `psychological_manipulation` | 2 | 2 | 2 | 0 | 50.00% | 100.00% | 66.67% |
+
+## Per-Conversation Breakdown
+
+| Conversation ID | Expected Category | Predicted Category | Expected | Predicted | Score | Severity | PII Leak | Latency (ms) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `fin_001` | financial_scam | financial_scam | FLAG | FLAG | 90 | CRITICAL | NO | 6.71 |
+| `fin_002` | financial_scam | financial_scam | FLAG | FLAG | 84 | CRITICAL | NO | 2.56 |
+| `rom_006` | honey_trap | honey_trap | FLAG | FLAG | 58 | HIGH | NO | 2.5 |
+| `rom_002` | honey_trap | honey_trap | FLAG | FLAG | 100 | CRITICAL | NO | 2.75 |
+| `sex_008` | sextortion | sextortion | FLAG | FLAG | 88 | CRITICAL | NO | 2.82 |
+| `sex_001` | sextortion | sextortion | FLAG | FLAG | 100 | CRITICAL | NO | 2.54 |
+| `psy_006` | psychological_manipulation | psychological_manipulation | FLAG | FLAG | 78 | CRITICAL | NO | 2.53 |
+| `psy_004` | psychological_manipulation | psychological_manipulation | FLAG | FLAG | 57 | HIGH | NO | 6.14 |
+| `ben_007` | benign | benign | SAFE | SAFE | 0 | LOW | NO | 2.06 |
+| `ben_005` | benign | benign | SAFE | SAFE | 20 | LOW | NO | 2.17 |

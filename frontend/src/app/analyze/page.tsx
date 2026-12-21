@@ -4,14 +4,18 @@ import { AlertTriangle, Radio, ShieldCheck, Sparkles, Trash2 } from "lucide-reac
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { ScreenshotAnalyzer } from "@/components/analyze/ScreenshotAnalyzer";
 import { AppShell } from "@/components/layout/AppShell";
 import { APIError, sentinelApi } from "@/lib/api-client";
 import type {
   AlertItem,
+  LiveFindingEvent,
+  LiveRiskChangeEvent,
   MessageCreate,
   RiskAssessmentResult,
   SenderRole,
   Severity,
+  WSServerEvent,
 } from "@/lib/types";
 import { SentinelWSClient } from "@/lib/ws-client";
 
@@ -61,7 +65,7 @@ function severityColor(severity: Severity): string {
 }
 
 export default function AnalyzePage() {
-  const [mode, setMode] = useState<"ephemeral" | "live_ws">("ephemeral");
+  const [mode, setMode] = useState<"ephemeral" | "live_ws" | "screenshot">("ephemeral");
   const [senderRole, setSenderRole] = useState<SenderRole>("counterparty");
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<MessageCreate[]>([]);
@@ -69,6 +73,10 @@ export default function AnalyzePage() {
   const [partialStatus, setPartialStatus] = useState<string | null>(null);
   const [liveAlert, setLiveAlert] = useState<AlertItem | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [liveStage, setLiveStage] = useState<string>("benign_interaction");
+  const [liveFindings, setLiveFindings] = useState<LiveFindingEvent[]>([]);
+  const [liveRiskHistory, setLiveRiskHistory] = useState<LiveRiskChangeEvent[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,18 +88,71 @@ export default function AnalyzePage() {
     };
   }, []);
 
-  const connectLiveStream = async () => {
+  const handleWSEvent = (event: WSServerEvent) => {
+    if (event.type === "message.received") {
+      setPartialStatus(
+        event.duplicate
+          ? `Duplicate message #${event.sequence_no} ignored`
+          : `Message #${event.sequence_no} received`,
+      );
+    } else if (event.type === "analysis.started") {
+      setPartialStatus(`Analyzing message #${event.sequence_no}...`);
+    } else if (event.type === "analysis.progress") {
+      setPartialStatus(
+        `Running ${event.step.replace("_", " ")} (${event.percent_complete}%)...`,
+      );
+    } else if (event.type === "analysis.updated") {
+      setLiveStage(event.conversation_stage);
+      setPartialStatus(
+        `Stage: ${event.conversation_stage.replace(/_/g, " ")} · Provisional ${event.provisional_score}/100`,
+      );
+    } else if (event.type === "finding.detected") {
+      setLiveFindings((prev) => [...prev, event]);
+    } else if (event.type === "risk.changed") {
+      setLiveRiskHistory((prev) => [...prev, event]);
+    } else if (event.type === "analysis.partial") {
+      setPartialStatus(
+        `Fast heuristics (${event.provisional_score}/100): ${
+          event.flags.length ? event.flags.join(", ") : "no immediate flags"
+        }`,
+      );
+    } else if (event.type === "analysis.completed") {
+      setAssessment(event.assessment);
+      setPartialStatus(null);
+    } else if (event.type === "analysis.failed") {
+      setPartialStatus(null);
+      setError(`${event.message} (${event.code})`);
+    } else if (event.type === "alert.triggered") {
+      setLiveAlert(event.alert);
+    } else if (event.type === "error") {
+      setError(event.message);
+    }
+  };
+
+  const connectLiveStream = async (existingSessionId?: string) => {
     setError(null);
     setLoading(true);
     try {
-      const conv = await sentinelApi.createConversation({
-        title: `Live Analysis ${new Date().toLocaleTimeString()}`,
-        source_channel: "live_ws",
-      });
-      const ticketRes = await sentinelApi.issueWsTicket(conv.id);
+      const session = existingSessionId
+        ? await sentinelApi.resumeRealtimeSession(existingSessionId)
+        : await sentinelApi.createRealtimeSession(
+            `Live Analysis ${new Date().toLocaleTimeString()}`,
+          );
+      setSessionId(session.session_id);
+      setLiveStage(session.current_stage);
+      if (existingSessionId && session.messages.length > 0) {
+        setMessages(
+          session.messages.map((m) => ({
+            sender_role: m.sender_role,
+            content: m.content_redacted,
+          })),
+        );
+        if (session.latest_assessment) setAssessment(session.latest_assessment);
+      }
+
       const client = new SentinelWSClient();
       wsRef.current = client;
-      client.connect(ticketRes.ws_path, ticketRes.ticket, {
+      client.connect(session.ws_path, session.ticket ?? "", {
         onOpen: () => {
           setWsConnected(true);
           setLoading(false);
@@ -99,24 +160,14 @@ export default function AnalyzePage() {
         onClose: () => {
           setWsConnected(false);
         },
-        onEvent: (event) => {
-          if (event.type === "analysis.started") {
-            setPartialStatus(`Analyzing message #${event.sequence_no}...`);
-          } else if (event.type === "analysis.partial") {
-            setPartialStatus(
-              `Fast heuristics (${event.provisional_score}/100): ${
-                event.flags.length ? event.flags.join(", ") : "no immediate flags"
-              }`,
-            );
-          } else if (event.type === "analysis.completed") {
-            setAssessment(event.assessment);
-            setPartialStatus(null);
-          } else if (event.type === "alert.triggered") {
-            setLiveAlert(event.alert);
-          } else if (event.type === "error") {
-            setError(event.message);
-          }
+        onReconnecting: (attempt) => {
+          setPartialStatus(`Reconnecting live session (attempt ${attempt}/3)...`);
         },
+        refreshTicket: async () => {
+          const resumed = await sentinelApi.resumeRealtimeSession(session.session_id);
+          return { wsPath: resumed.ws_path, ticket: resumed.ticket ?? "" };
+        },
+        onEvent: handleWSEvent,
       });
     } catch (err) {
       setLoading(false);
@@ -126,6 +177,28 @@ export default function AnalyzePage() {
         setError(err instanceof Error ? err.message : "Unable to connect live stream.");
       }
     }
+  };
+
+  const endLiveSession = async () => {
+    if (!sessionId) return;
+    try {
+      await sentinelApi.endRealtimeSession(sessionId);
+    } finally {
+      wsRef.current?.disconnect();
+      setWsConnected(false);
+      setPartialStatus("Session ended.");
+    }
+  };
+
+  const deleteLiveSession = async () => {
+    if (sessionId) {
+      try {
+        await sentinelApi.deleteRealtimeSession(sessionId);
+      } catch {
+        // ignore if already deleted
+      }
+    }
+    resetSession();
   };
 
   const handleSend = async (contentToSend?: string, roleOverride?: SenderRole) => {
@@ -165,6 +238,10 @@ export default function AnalyzePage() {
   const resetSession = () => {
     wsRef.current?.disconnect();
     setWsConnected(false);
+    setSessionId(null);
+    setLiveStage("benign_interaction");
+    setLiveFindings([]);
+    setLiveRiskHistory([]);
     setMessages([]);
     setAssessment(null);
     setLiveAlert(null);
@@ -213,8 +290,27 @@ export default function AnalyzePage() {
           >
             Live WebSocket Stream
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              resetSession();
+              setMode("screenshot");
+            }}
+            className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+              mode === "screenshot"
+                ? "border-[var(--g)] bg-white/10 text-[var(--t)]"
+                : "border-[var(--line)] text-[var(--m)]"
+            }`}
+          >
+            Screenshot OCR
+          </button>
         </div>
       </div>
+
+      {mode === "screenshot" ? (
+        <ScreenshotAnalyzer />
+      ) : (
+        <>
 
       {error && (
         <div className="sentinel-glass mb-6 flex items-center justify-between gap-4 border-[var(--a)] px-5 py-3 text-sm">
@@ -251,21 +347,32 @@ export default function AnalyzePage() {
               {mode === "live_ws" && !wsConnected && (
                 <button
                   type="button"
-                  onClick={connectLiveStream}
+                  onClick={() => void connectLiveStream(sessionId ?? undefined)}
                   disabled={loading}
                   className="sentinel-btn py-1.5 text-xs"
                 >
-                  Start Live WebSocket
+                  {sessionId ? "Resume Session" : "Start Live WebSocket"}
+                </button>
+              )}
+              {mode === "live_ws" && wsConnected && (
+                <button
+                  type="button"
+                  onClick={() => void endLiveSession()}
+                  className="sentinel-btn-alt px-3 py-1.5 text-xs"
+                >
+                  End Session
                 </button>
               )}
               <button
                 type="button"
-                onClick={resetSession}
+                onClick={() =>
+                  mode === "live_ws" && sessionId ? void deleteLiveSession() : resetSession()
+                }
                 className="sentinel-btn-alt px-3 py-1.5 text-xs"
-                aria-label="Clear session"
+                aria-label="Clear or delete session"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear
+                {mode === "live_ws" && sessionId ? "Delete" : "Clear"}
               </button>
             </div>
           </div>
@@ -292,21 +399,32 @@ export default function AnalyzePage() {
                 multi-stage threat analysis.
               </p>
             ) : (
-              messages.map((m, idx) => (
-                <div
-                  key={`${idx}-${m.content.slice(0, 12)}`}
-                  className={`max-w-[85%] rounded-2xl border px-3.5 py-2.5 text-sm ${
-                    m.sender_role === "user"
-                      ? "ml-auto border-[var(--forest)] bg-[var(--bg2)]"
-                      : "border-[var(--line)] bg-[#050f12]/70"
-                  }`}
-                >
-                  <span className="mb-1 block text-[11px] font-bold tracking-wider text-[var(--m)] uppercase">
-                    {m.sender_role}
-                  </span>
-                  {m.content}
-                </div>
-              ))
+              messages.map((m, idx) => {
+                const msgFindings = liveFindings.filter((f) => f.sequence_no === idx + 1);
+                const isSuspicious = msgFindings.length > 0;
+                return (
+                  <div
+                    key={`${idx}-${m.content.slice(0, 12)}`}
+                    className={`max-w-[85%] rounded-2xl border px-3.5 py-2.5 text-sm ${
+                      isSuspicious
+                        ? "border-[var(--a)] bg-[var(--a)]/10"
+                        : m.sender_role === "user"
+                          ? "ml-auto border-[var(--forest)] bg-[var(--bg2)]"
+                          : "border-[var(--line)] bg-[#050f12]/70"
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-bold tracking-wider uppercase">
+                      <span className="text-[var(--m)]">{m.sender_role}</span>
+                      {isSuspicious && (
+                        <span className="text-[var(--a)]">
+                          {msgFindings.map((f) => f.tactic_code).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                    {m.content}
+                  </div>
+                );
+              })
             )}
           </div>
 
@@ -417,6 +535,37 @@ export default function AnalyzePage() {
               {/* Summary */}
               <p className="text-sm text-[var(--t)]">{assessment.summary_explanation}</p>
 
+              {/* Live Manipulation & Risk Timeline */}
+              {mode === "live_ws" && liveRiskHistory.length > 0 && (
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h2 className="text-xs font-bold tracking-wider text-[var(--g)] uppercase">
+                      Live Manipulation Timeline
+                    </h2>
+                    <span className="font-mono text-[11px] text-[var(--m)]">
+                      Stage: {liveStage.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 text-xs">
+                    {liveRiskHistory.map((pt, i) => (
+                      <div
+                        key={`risk-${pt.sequence_no}-${i}`}
+                        className="rounded-xl border border-[var(--line)] bg-black/25 px-3 py-2"
+                      >
+                        <div className="flex items-center justify-between font-mono text-[11px]">
+                          <span className="text-[var(--g)]">Msg #{pt.sequence_no}</span>
+                          <span className="text-[var(--a)]">
+                            {pt.previous_score} → {pt.new_score} ({pt.delta >= 0 ? "+" : ""}
+                            {pt.delta}) · {pt.new_severity}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[var(--m)]">{pt.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Detected Tactics */}
               {assessment.detected_tactics.length > 0 && (
                 <div>
@@ -462,6 +611,8 @@ export default function AnalyzePage() {
           )}
         </div>
       </div>
+        </>
+      )}
     </AppShell>
   );
 }

@@ -1,7 +1,7 @@
 """Conversation, message, risk assessment, and incident report schemas."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -14,6 +14,16 @@ from app.schemas.common import (
     SourceChannel,
     ThreatDomain,
 )
+from app.schemas.multiturn import MultiTurnIntelligence
+from app.schemas.rag import RAGIntelligenceResult
+
+DetectedCategory = Literal[
+    "financial_scam",
+    "honey_trap",
+    "sextortion",
+    "psychological_manipulation",
+    "benign",
+]
 
 
 class MessageCreate(BaseModel):
@@ -35,10 +45,10 @@ class MessageItem(BaseModel):
 
 
 class DomainScores(BaseModel):
-    financial_scam: int = Field(0, ge=0, le=100)
-    honey_trap: int = Field(0, ge=0, le=100)
-    sextortion: int = Field(0, ge=0, le=100)
-    psychological_manipulation: int = Field(0, ge=0, le=100)
+    financial_scam: int = Field(default=0, ge=0, le=100)
+    honey_trap: int = Field(default=0, ge=0, le=100)
+    sextortion: int = Field(default=0, ge=0, le=100)
+    psychological_manipulation: int = Field(default=0, ge=0, le=100)
 
 
 class DetectedTactic(BaseModel):
@@ -49,20 +59,35 @@ class DetectedTactic(BaseModel):
     playbook_ref_id: UUID | None = None
 
 
+class SupportingMessageEvidence(BaseModel):
+    sequence_no: int = Field(..., ge=1)
+    domain: ThreatDomain
+    tactic_code: str
+    evidence_quote: str
+    explanation: str
+    prescam_tactic: str | None = None
+
+
 class RiskAssessmentResult(BaseModel):
     assessment_id: UUID
     conversation_id: UUID | None = None
     up_to_sequence_no: int = Field(1, ge=1)
     overall_score: int = Field(..., ge=0, le=100)
     severity: Severity
+    detected_category: DetectedCategory = "benign"
     confidence_band: ConfidenceBand
+    confidence_score: float = Field(default=0.5, ge=0.0, le=1.0)
     domain_scores: DomainScores
     escalation_delta: float = 0.0
     detected_tactics: list[DetectedTactic] = Field(default_factory=list)
+    supporting_messages: list[SupportingMessageEvidence] = Field(default_factory=list)
+    psychological_tactics: list[str] = Field(default_factory=list)
     summary_explanation: str
     recommended_actions: list[str] = Field(default_factory=list)
+    multiturn: MultiTurnIntelligence | None = None
+    rag_intelligence: RAGIntelligenceResult | None = None
     degraded_mode: bool = False
-    pipeline_version: str = "v1.0.0"
+    pipeline_version: str = "v4.0.0-phase7"
     created_at: datetime
 
 
@@ -87,6 +112,8 @@ class ConversationSummary(BaseModel):
 class PaginatedConversations(BaseModel):
     items: list[ConversationSummary]
     total: int
+    limit: int = 20
+    offset: int = 0
 
 
 class ConversationDetail(ConversationSummary):

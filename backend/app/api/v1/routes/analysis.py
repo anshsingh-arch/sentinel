@@ -1,4 +1,4 @@
-"""Analysis routes including zero-persistence Ephemeral Analysis Mode."""
+"""Analysis routes: POST /api/v1/analyse and POST /api/v1/analysis/ephemeral."""
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -6,12 +6,13 @@ from pydantic import BaseModel, Field
 from app.core.security import AuthenticatedUser, get_current_user
 from app.db.repository import SentinelRepository, get_repository
 from app.schemas.conversation import MessageCreate, RiskAssessmentResult
+from app.schemas.dashboard import AnalyseRequest
 from app.services.analysis_orchestrator import (
     AnalysisOrchestrator,
     get_analysis_orchestrator,
 )
 
-router = APIRouter(prefix="/analysis", tags=["analysis"])
+router = APIRouter(tags=["analysis"])
 
 
 class EphemeralAnalysisRequest(BaseModel):
@@ -19,7 +20,34 @@ class EphemeralAnalysisRequest(BaseModel):
     window_size: int = Field(default=10, ge=1, le=50)
 
 
-@router.post("/ephemeral", response_model=RiskAssessmentResult)
+@router.post("/analyse", response_model=RiskAssessmentResult)
+async def analyse_conversation(
+    payload: AnalyseRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+    orchestrator: AnalysisOrchestrator = Depends(get_analysis_orchestrator),
+) -> RiskAssessmentResult:
+    """Run risk analysis on an owned conversation_id or an inline transcript."""
+    if payload.conversation_id is not None:
+        if payload.messages:
+            repo.append_messages(user.user_id, payload.conversation_id, payload.messages)
+        assessment, _alert = await orchestrator.analyze_conversation(
+            repo,
+            user.user_id,
+            payload.conversation_id,
+            window_size=payload.window_size,
+        )
+        return assessment
+
+    assert payload.messages is not None
+    return await orchestrator.analyze_ephemeral(
+        repo,
+        payload.messages,
+        window_size=payload.window_size,
+    )
+
+
+@router.post("/analysis/ephemeral", response_model=RiskAssessmentResult)
 async def analyze_ephemeral(
     payload: EphemeralAnalysisRequest,
     _user: AuthenticatedUser = Depends(get_current_user),

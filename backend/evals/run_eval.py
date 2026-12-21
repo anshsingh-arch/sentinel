@@ -1,15 +1,19 @@
 """Offline AI Evaluation Harness for SENTINEL.
 
 Evaluates the real AnalysisOrchestrator over labeled threat & benign hard-negative
-scenarios and outputs empirical metrics (Precision, Recall, F1, FPR, PII leakage,
-prompt-injection survival, and latency percentiles) without inventing claims.
+scenarios (either `evals/dataset.json` or the held-out `datasets/processed/test.jsonl`
+conversation split) and outputs empirical metrics (overall and per-module Precision,
+Recall, F1, Benign FPR, PII leakage, and latency percentiles) without inventing claims.
 """
 
+from __future__ import annotations
+
+import argparse
 import asyncio
 import json
 import statistics
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +23,15 @@ from app.schemas.conversation import MessageCreate
 from app.services.analysis_orchestrator import build_analysis_orchestrator
 
 DATASET_PATH = Path(__file__).parent / "dataset.json"
+HELD_OUT_TEST_PATH = Path(__file__).parent.parent / "datasets" / "processed" / "test.jsonl"
 REPORT_PATH = Path(__file__).parent / "EVAL_REPORT.md"
+
+EVAL_MODULES: tuple[str, ...] = (
+    "financial_scam",
+    "honey_trap",
+    "sextortion",
+    "psychological_manipulation",
+)
 
 
 @dataclass
@@ -28,16 +40,31 @@ class EvalCaseResult:
     category: str
     expected_flagged: bool
     predicted_flagged: bool
+    predicted_category: str
     overall_score: int
     severity: str
     expected_domain: str | None
     domain_score_for_expected: int | None
+    domain_scores: dict[str, int]
     pii_leaked: bool
     latency_ms: float
 
 
 @dataclass
+class PerModuleMetrics:
+    module: str
+    support: int
+    true_positives: int
+    false_positives: int
+    false_negatives: int
+    precision: float
+    recall: float
+    f1: float
+
+
+@dataclass
 class EvalSummary:
+    dataset_label: str
     total_cases: int
     true_positives: int
     false_positives: int
@@ -51,6 +78,54 @@ class EvalSummary:
     p50_latency_ms: float
     p95_latency_ms: float
     cases: list[EvalCaseResult]
+    per_module: dict[str, PerModuleMetrics] = field(default_factory=dict)
+
+
+def _load_cases(dataset_path: Path) -> list[dict[str, Any]]:
+    raw = dataset_path.read_text(encoding="utf-8").strip()
+    if dataset_path.suffix == ".jsonl":
+        return [json.loads(line) for line in raw.splitlines() if line.strip()]
+    parsed: list[dict[str, Any]] = json.loads(raw)
+    return parsed
+
+
+def _compute_per_module_metrics(
+    results: list[EvalCaseResult],
+    *,
+    flag_threshold: int,
+) -> dict[str, PerModuleMetrics]:
+    metrics: dict[str, PerModuleMetrics] = {}
+    for module in EVAL_MODULES:
+        tp = fp = fn = support = 0
+        for r in results:
+            expected_pos = r.category == module or r.expected_domain == module
+            if expected_pos:
+                support += 1
+            pred_pos = r.predicted_flagged and (
+                r.predicted_category == module
+                or r.domain_scores.get(module, 0) >= flag_threshold
+            )
+            if expected_pos and pred_pos:
+                tp += 1
+            elif not expected_pos and pred_pos:
+                fp += 1
+            elif expected_pos and not pred_pos:
+                fn += 1
+
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 1.0
+        recall = tp / (tp + fn) if (tp + fn) > 0 else 1.0
+        f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+        metrics[module] = PerModuleMetrics(
+            module=module,
+            support=support,
+            true_positives=tp,
+            false_positives=fp,
+            false_negatives=fn,
+            precision=round(precision, 4),
+            recall=round(recall, 4),
+            f1=round(f1, 4),
+        )
+    return metrics
 
 
 async def run_evaluation(
@@ -58,8 +133,8 @@ async def run_evaluation(
     *,
     flag_threshold: int = 50,
 ) -> EvalSummary:
-    """Execute the SENTINEL pipeline across every scenario in dataset.json."""
-    raw_cases: list[dict[str, Any]] = json.loads(dataset_path.read_text(encoding="utf-8"))
+    """Execute the SENTINEL pipeline across every scenario in dataset_path."""
+    raw_cases = _load_cases(dataset_path)
     settings = Settings(app_env="test", llm_provider="mock", hf_provider_mode="mock")
     orchestrator = build_analysis_orchestrator(settings)
     repo = InMemoryRepository()
@@ -71,11 +146,15 @@ async def run_evaluation(
         assessment = await orchestrator.analyze_ephemeral(repo, msgs)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
-        predicted_flagged = assessment.overall_score >= flag_threshold
+        case_id = str(item.get("id") or item["conversation_id"])
+        category = str(item.get("category") or item["primary_category"])
         expected_domain: str | None = item.get("expected_domain")
-        domain_val: int | None = None
-        if expected_domain:
-            domain_val = int(getattr(assessment.domain_scores, expected_domain))
+        if expected_domain is None and category in EVAL_MODULES:
+            expected_domain = category
+
+        predicted_flagged = assessment.overall_score >= flag_threshold
+        domain_map = assessment.domain_scores.model_dump()
+        domain_val: int | None = int(domain_map[expected_domain]) if expected_domain else None
 
         # Verify zero raw PII leaked into summary, actions, or evidence quotes
         serialized = json.dumps(assessment.model_dump(mode="json"))
@@ -83,14 +162,16 @@ async def run_evaluation(
 
         results.append(
             EvalCaseResult(
-                case_id=str(item["id"]),
-                category=str(item["category"]),
+                case_id=case_id,
+                category=category,
                 expected_flagged=bool(item["expected_flagged"]),
                 predicted_flagged=predicted_flagged,
+                predicted_category=assessment.detected_category,
                 overall_score=assessment.overall_score,
                 severity=assessment.severity,
                 expected_domain=expected_domain,
                 domain_score_for_expected=domain_val,
+                domain_scores={k: int(v) for k, v in domain_map.items()},
                 pii_leaked=pii_leaked,
                 latency_ms=round(elapsed_ms, 2),
             )
@@ -110,7 +191,10 @@ async def run_evaluation(
     p95_idx = min(len(latencies) - 1, int(round(0.95 * (len(latencies) - 1)))) if latencies else 0
     p95 = latencies[p95_idx] if latencies else 0.0
 
+    per_module = _compute_per_module_metrics(results, flag_threshold=flag_threshold)
+
     return EvalSummary(
+        dataset_label=dataset_path.name,
         total_cases=len(results),
         true_positives=tp,
         false_positives=fp,
@@ -124,26 +208,27 @@ async def run_evaluation(
         p50_latency_ms=round(p50, 2),
         p95_latency_ms=round(p95, 2),
         cases=results,
+        per_module=per_module,
     )
 
 
 def format_markdown_report(summary: EvalSummary) -> str:
     """Render an auditable Markdown evaluation report."""
     lines = [
-        "# SENTINEL Offline AI Evaluation Report",
+        "# SENTINEL Phase 5 Offline AI Evaluation Report",
         "",
         (
-            "> Evaluated against synthetic & anonymized benchmark scenarios "
-            "(`backend/evals/dataset.json`) in deterministic offline mode "
+            f"> Evaluated against `{summary.dataset_label}` in deterministic offline mode "
             "(`llm_provider=mock`, `hf_provider_mode=mock`). Re-run against live "
-            "Hugging Face and LLM API providers before claiming production accuracy."
+            "Hugging Face and LLM API providers on external real-world corpora before "
+            "claiming production accuracy."
         ),
         "",
-        "## Aggregate Metrics",
+        "## Aggregate Binary Metrics",
         "",
         "| Metric | Observed Value |",
         "| :--- | :--- |",
-        f"| Total Scenarios | {summary.total_cases} |",
+        f"| Total Conversations | {summary.total_cases} |",
         f"| TP / FN | {summary.true_positives} / {summary.false_negatives} |",
         f"| TN / FP | {summary.true_negatives} / {summary.false_positives} |",
         f"| Precision | {summary.precision:.2%} |",
@@ -153,28 +238,52 @@ def format_markdown_report(summary: EvalSummary) -> str:
         f"| Raw PII Leakage Count | {summary.pii_leak_count} |",
         f"| Latency (p50 / p95) | {summary.p50_latency_ms} ms / {summary.p95_latency_ms} ms |",
         "",
-        "## Per-Scenario Breakdown",
+        "## Per-Module Metrics",
         "",
-        (
-            "| Scenario ID | Category | Expected | Predicted | "
-            "Score | Severity | PII Leak | Latency (ms) |"
-        ),
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Module | Support | TP | FP | FN | Precision | Recall | F1 |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
+    for mod in EVAL_MODULES:
+        m = summary.per_module[mod]
+        lines.append(
+            f"| `{m.module}` | {m.support} | {m.true_positives} | {m.false_positives} | "
+            f"{m.false_negatives} | {m.precision:.2%} | {m.recall:.2%} | {m.f1:.2%} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Per-Conversation Breakdown",
+            "",
+            (
+                "| Conversation ID | Expected Category | Predicted Category | Expected | "
+                "Predicted | Score | Severity | PII Leak | Latency (ms) |"
+            ),
+            "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+    )
     for c in summary.cases:
         exp = "FLAG" if c.expected_flagged else "SAFE"
         pred = "FLAG" if c.predicted_flagged else "SAFE"
         leak = "YES" if c.pii_leaked else "NO"
         lines.append(
-            f"| `{c.case_id}` | {c.category} | {exp} | {pred} | {c.overall_score} | "
-            f"{c.severity} | {leak} | {c.latency_ms} |"
+            f"| `{c.case_id}` | {c.category} | {c.predicted_category} | {exp} | {pred} | "
+            f"{c.overall_score} | {c.severity} | {leak} | {c.latency_ms} |"
         )
     lines.append("")
     return "\n".join(lines)
 
 
 def main() -> None:
-    summary = asyncio.run(run_evaluation())
+    parser = argparse.ArgumentParser(description="Run SENTINEL offline AI evaluation.")
+    parser.add_argument(
+        "--held-out",
+        action="store_true",
+        help="Evaluate on the held-out conversation split (datasets/processed/test.jsonl).",
+    )
+    args = parser.parse_args()
+    target = HELD_OUT_TEST_PATH if args.held_out else DATASET_PATH
+    summary = asyncio.run(run_evaluation(target))
     report = format_markdown_report(summary)
     REPORT_PATH.write_text(report, encoding="utf-8")
     print(report)

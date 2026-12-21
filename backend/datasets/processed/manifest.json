@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "split_unit": "conversation_id",
+  "leakage_verified": true,
+  "seed": 42,
+  "primary_categories": [
+    "financial_scam",
+    "honey_trap",
+    "sextortion",
+    "psychological_manipulation",
+    "benign"
+  ],
+  "prescam_tactics": [
+    "Authority",
+    "Phantom Riches",
+    "Fear and Intimidation",
+    "Liking",
+    "Urgency and Scarcity",
+    "Pretext and Trust",
+    "Evoking Social Norms",
+    "Consistency",
+    "Social Proof"
+  ],
+  "counts": {
+    "train": {
+      "total": 20,
+      "financial_scam": 4,
+      "honey_trap": 4,
+      "sextortion": 4,
+      "psychological_manipulation": 4,
+      "benign": 4
+    },
+    "val": {
+      "total": 10,
+      "financial_scam": 2,
+      "honey_trap": 2,
+      "sextortion": 2,
+      "psychological_manipulation": 2,
+      "benign": 2
+    },
+    "test": {
+      "total": 10,
+      "financial_scam": 2,
+      "honey_trap": 2,
+      "sextortion": 2,
+      "psychological_manipulation": 2,
+      "benign": 2
+    }
+  },
+  "sha256": {
+    "train": "b670b8548f0d0a33340fbd610816ad893aa589d1a838da93387b7da76884c8ab",
+    "val": "8430310ef970fcb806ebb7c83522059d587d438e5998c80f8b6f2b8bb0927017",
+    "test": "5f3dd753827abc003359cc7948722238844f011315867fa65a5cdb82aa74a99e"
+  },
+  "sources": [
+    {
+      "source_id": "sentinel_synthetic_v1",
+      "name": "SENTINEL Curated Multi-Turn Synthetic & Hard-Negative Conversations",
+      "license": "MIT (project-authored synthetic data, zero real user PII)",
+      "access_status": "bundled_synthetic",
+      "notes": "Covers all 4 threat domains, all 9 PreScam psychological techniques, and benign hard negatives (isolated affection, isolated secrecy, isolated financial ask, legitimate bank alerts, and user-quoted scam terms)."
+    },
+    {
+      "source_id": "uci_sms_spam",
+      "name": "UCI SMS Spam Collection",
+      "license": "CC BY 4.0 (https://archive.ics.uci.edu/dataset/228/sms+spam+collection)",
+      "access_status": "public_verified",
+      "notes": "Publicly available single-turn SMS ham/spam corpus. Suitable for augmenting financial/phishing baseline negatives after deduplication."
+    },
+    {
+      "source_id": "enron_email_benign",
+      "name": "Enron Email Dataset (Benign Workplace Subset)",
+      "license": "Public Domain (FERC release)",
+      "access_status": "public_verified",
+      "notes": "Useful for benign workplace urgency and normal financial discussion negatives (invoices, meeting deadlines) after PII scrubbing."
+    },
+    {
+      "source_id": "prescam_research_corpus",
+      "name": "PreScam Psychological Manipulation Research Dataset",
+      "license": "Academic / Research Access Required",
+      "access_status": "research_access_required",
+      "notes": "NOT bundled and NOT assumed available. Must be requested from the original research authors with confirmed academic/commercial license compliance before ingesting into datasets/raw/."
+    },
+    {
+      "source_id": "romance_scam_research_corpus",
+      "name": "Published Romance-Scam & Sextortion Research Corpora",
+      "license": "Academic / Restricted Access Required",
+      "access_status": "research_access_required",
+      "notes": "NOT bundled and NOT assumed available. Requires verified institutional ethics approval and author permission before ingestion."
+    }
+  ]
+}
