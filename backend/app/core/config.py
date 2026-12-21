@@ -1,0 +1,71 @@
+"""Application configuration using Pydantic Settings."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime settings loaded from environment variables or .env."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_name: str = "SENTINEL API"
+    api_v1_prefix: str = "/api/v1"
+    log_level: str = "INFO"
+
+    cors_allowed_origins: str = "http://localhost:3000"
+
+    # Data backend mode: "supabase" in production, "memory" for local/test runs without live DB
+    data_backend: Literal["memory", "supabase"] = "memory"
+
+    # Supabase
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    supabase_service_role_key: str = ""
+    supabase_jwks_url: str = ""
+    supabase_jwt_secret: str = ""
+    supabase_jwt_audience: str = "authenticated"
+
+    # AI providers
+    llm_provider: Literal["openai", "gemini", "groq", "mock"] = "mock"
+    llm_api_key: str = ""
+    llm_model: str = "gemini-2.5-flash"
+    llm_timeout_seconds: int = 20
+
+    hf_provider_mode: Literal["hf_api", "local", "mock"] = "mock"
+    hf_api_token: str = ""
+    hf_embedding_model: str = "intfloat/multilingual-e5-small"
+    hf_classifier_model: str = "facebook/bart-large-mnli"
+    embedding_dimension: int = 384
+
+    # Security & limits
+    ws_ticket_ttl_seconds: int = Field(default=30, ge=5, le=120)
+    rate_limit_requests_per_minute: int = Field(default=60, ge=1)
+    max_evidence_upload_bytes: int = Field(default=5_242_880, ge=1024)
+    default_retention_days: int = Field(default=30, ge=1, le=365)
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]
+
+    @property
+    def effective_jwks_url(self) -> str:
+        if self.supabase_jwks_url:
+            return self.supabase_jwks_url
+        if self.supabase_url:
+            return f"{self.supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
+        return ""
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached Settings instance."""
+    return Settings()

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.local/contracts/ws-events.schema.json",
+  "title": "SENTINEL WebSocket Event Contracts",
+  "description": "Canonical bidirectional WebSocket event schemas for /ws/v1/conversations/{conversation_id}",
+  "oneOf": [
+    {
+      "title": "ClientMessageAppend",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "client_msg_id", "sender_role", "content"],
+      "properties": {
+        "type": { "const": "message.append" },
+        "client_msg_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sender_role": { "enum": ["user", "counterparty", "unknown"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "sent_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    {
+      "title": "ClientAnalysisRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "analysis.request" },
+        "window_size": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
+      }
+    },
+    {
+      "title": "ClientPing",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts"],
+      "properties": {
+        "type": { "const": "ping" },
+        "ts": { "type": "integer" }
+      }
+    },
+    {
+      "title": "ServerAnalysisStarted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "assessment_id", "sequence_no"],
+      "properties": {
+        "type": { "const": "analysis.started" },
+        "assessment_id": { "type": "string", "format": "uuid" },
+        "sequence_no": { "type": "integer", "minimum": 1 }
+      }
+    },
+    {
+      "title": "ServerAnalysisPartial",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "assessment_id", "stage", "provisional_score", "flags"],
+      "properties": {
+        "type": { "const": "analysis.partial" },
+        "assessment_id": { "type": "string", "format": "uuid" },
+        "stage": { "enum": ["heuristics", "classifier"] },
+        "provisional_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    {
+      "title": "ServerAnalysisCompleted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "assessment"],
+      "properties": {
+        "type": { "const": "analysis.completed" },
+        "assessment": { "$ref": "./conversation.schema.json#/$defs/RiskAssessmentResult" }
+      }
+    },
+    {
+      "title": "ServerAlertTriggered",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "alert"],
+      "properties": {
+        "type": { "const": "alert.triggered" },
+        "alert": {
+          "type": "object",
+          "required": ["id", "conversation_id", "assessment_id", "severity", "status", "title", "guidance_summary", "created_at"],
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "conversation_id": { "type": "string", "format": "uuid" },
+            "assessment_id": { "type": "string", "format": "uuid" },
+            "severity": { "enum": ["HIGH", "CRITICAL"] },
+            "status": { "enum": ["open", "acknowledged", "dismissed"] },
+            "title": { "type": "string" },
+            "guidance_summary": { "type": "string" },
+            "created_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
+    {
+      "title": "ServerError",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "message"],
+      "properties": {
+        "type": { "const": "error" },
+        "code": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    {
+      "title": "ServerPong",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ts"],
+      "properties": {
+        "type": { "const": "pong" },
+        "ts": { "type": "integer" }
+      }
+    }
+  ]
+}

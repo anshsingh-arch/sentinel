@@ -1,0 +1,192 @@
+"""Supabase JWT verification (JWKS / HS256), RBAC dependencies, and WS ticket store."""
+
+import secrets
+import time
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Any, Literal
+from uuid import UUID
+
+import jwt
+from fastapi import Depends, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import InvalidTokenError, PyJWKClient
+from pydantic import BaseModel
+
+from app.core.config import Settings, get_settings
+from app.core.exceptions import SentinelAPIError
+
+_bearer_scheme = HTTPBearer(auto_error=False)
+
+
+class AuthenticatedUser(BaseModel):
+    """Verified identity extracted from a Supabase JWT."""
+
+    user_id: UUID
+    role: Literal["user", "analyst_admin"] = "user"
+    access_token: str
+
+
+class JWTVerifier:
+    """Verifies Supabase-issued JWTs via JWKS (RS256/ES256) or configured HS256 secret."""
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+        self._jwks_client: PyJWKClient | None = None
+        if settings.effective_jwks_url:
+            self._jwks_client = PyJWKClient(settings.effective_jwks_url, cache_keys=True)
+
+    def verify(self, token: str) -> AuthenticatedUser:
+        """Decode and validate a Bearer JWT; never trusts user_metadata for roles."""
+        try:
+            header = jwt.get_unverified_header(token)
+            alg = str(header.get("alg", ""))
+            payload: dict[str, Any]
+
+            if alg in ("RS256", "ES256") and self._jwks_client is not None:
+                signing_key = self._jwks_client.get_signing_key_from_jwt(token)
+                payload = jwt.decode(
+                    token,
+                    signing_key.key,
+                    algorithms=[alg],
+                    audience=self._settings.supabase_jwt_audience,
+                )
+            elif alg == "HS256" and self._settings.supabase_jwt_secret:
+                payload = jwt.decode(
+                    token,
+                    self._settings.supabase_jwt_secret,
+                    algorithms=["HS256"],
+                    audience=self._settings.supabase_jwt_audience,
+                )
+            else:
+                raise SentinelAPIError(
+                    code="AUTH_UNSUPPORTED_ALG",
+                    message="Token signing algorithm is not supported or verifier is unconfigured.",
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                )
+        except SentinelAPIError:
+            raise
+        except InvalidTokenError as exc:
+            raise SentinelAPIError(
+                code="AUTH_INVALID_TOKEN",
+                message="Invalid or expired authentication token.",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            ) from exc
+
+        sub = payload.get("sub")
+        if not sub:
+            raise SentinelAPIError(
+                code="AUTH_MISSING_SUBJECT",
+                message="Authentication token is missing subject claim.",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        try:
+            user_id = UUID(str(sub))
+        except ValueError as exc:
+            raise SentinelAPIError(
+                code="AUTH_INVALID_SUBJECT",
+                message="Authentication subject is not a valid UUID.",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            ) from exc
+
+        # Strictly read role from app_metadata (server-controlled), NEVER user_metadata.
+        app_metadata = payload.get("app_metadata")
+        raw_role = app_metadata.get("role") if isinstance(app_metadata, dict) else None
+        role: Literal["user", "analyst_admin"] = (
+            "analyst_admin" if raw_role == "analyst_admin" else "user"
+        )
+
+        return AuthenticatedUser(user_id=user_id, role=role, access_token=token)
+
+
+@dataclass(frozen=True)
+class WSTicketRecord:
+    user_id: UUID
+    conversation_id: UUID
+    expires_at: float
+
+
+class WSTicketStore:
+    """Single-use, short-TTL opaque WebSocket tickets to keep JWTs out of URLs."""
+
+    def __init__(self, ttl_seconds: int = 30) -> None:
+        self._ttl_seconds = ttl_seconds
+        self._tickets: dict[str, WSTicketRecord] = {}
+
+    def issue(self, user_id: UUID, conversation_id: UUID) -> tuple[str, int]:
+        self._prune_expired()
+        ticket = secrets.token_urlsafe(32)
+        self._tickets[ticket] = WSTicketRecord(
+            user_id=user_id,
+            conversation_id=conversation_id,
+            expires_at=time.monotonic() + self._ttl_seconds,
+        )
+        return ticket, self._ttl_seconds
+
+    def consume(self, ticket: str, conversation_id: UUID) -> UUID | None:
+        self._prune_expired()
+        record = self._tickets.pop(ticket, None)
+        if record is None:
+            return None
+        if record.expires_at < time.monotonic():
+            return None
+        if record.conversation_id != conversation_id:
+            return None
+        return record.user_id
+
+    def _prune_expired(self) -> None:
+        now = time.monotonic()
+        expired = [k for k, v in self._tickets.items() if v.expires_at < now]
+        for key in expired:
+            self._tickets.pop(key, None)
+
+
+_ws_ticket_store = WSTicketStore()
+
+
+def get_ws_ticket_store() -> WSTicketStore:
+    return _ws_ticket_store
+
+
+@lru_cache(maxsize=4)
+def _cached_jwt_verifier(jwks_url: str, jwt_secret: str, audience: str) -> JWTVerifier:
+    settings = Settings(
+        supabase_jwks_url=jwks_url,
+        supabase_jwt_secret=jwt_secret,
+        supabase_jwt_audience=audience,
+    )
+    return JWTVerifier(settings)
+
+
+def get_jwt_verifier(settings: Settings = Depends(get_settings)) -> JWTVerifier:
+    return _cached_jwt_verifier(
+        settings.effective_jwks_url,
+        settings.supabase_jwt_secret,
+        settings.supabase_jwt_audience,
+    )
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    verifier: JWTVerifier = Depends(get_jwt_verifier),
+) -> AuthenticatedUser:
+    """Extract and verify Bearer JWT from Authorization header."""
+    if credentials is None or not credentials.credentials:
+        raise SentinelAPIError(
+            code="AUTH_REQUIRED",
+            message="Missing Authorization Bearer token.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+    return verifier.verify(credentials.credentials)
+
+
+def require_admin(user: AuthenticatedUser = Depends(get_current_user)) -> AuthenticatedUser:
+    """Ensure the authenticated caller holds the analyst_admin role."""
+    if user.role != "analyst_admin":
+        raise SentinelAPIError(
+            code="FORBIDDEN",
+            message="Administrator privileges are required for this action.",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+    return user

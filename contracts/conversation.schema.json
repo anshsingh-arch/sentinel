@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.local/contracts/conversation.schema.json",
+  "title": "SENTINEL Conversation & Risk Assessment Schema",
+  "type": "object",
+  "required": ["conversation_id", "source_channel", "window"],
+  "properties": {
+    "conversation_id": { "type": "string", "format": "uuid" },
+    "source_channel": {
+      "enum": ["manual", "whatsapp_export", "sms", "email", "live_ws"]
+    },
+    "window": {
+      "type": "object",
+      "required": ["total_messages", "window_start_seq", "window_end_seq", "messages"],
+      "properties": {
+        "total_messages": { "type": "integer", "minimum": 0 },
+        "window_start_seq": { "type": "integer", "minimum": 0 },
+        "window_end_seq": { "type": "integer", "minimum": 0 },
+        "messages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MessageItem" }
+        }
+      }
+    },
+    "assessment": { "$ref": "#/$defs/RiskAssessmentResult" }
+  },
+  "$defs": {
+    "MessageItem": {
+      "type": "object",
+      "required": ["id", "sequence_no", "sender_role", "content_redacted"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "sequence_no": { "type": "integer", "minimum": 1 },
+        "sender_role": { "enum": ["user", "counterparty", "unknown"] },
+        "content_redacted": { "type": "string" },
+        "sent_at": { "type": ["string", "null"], "format": "date-time" },
+        "language_hint": { "type": "string" }
+      }
+    },
+    "DetectedTactic": {
+      "type": "object",
+      "required": ["domain", "tactic_code", "signal_strength", "evidence_quote"],
+      "properties": {
+        "domain": {
+          "enum": ["financial_scam", "honey_trap", "sextortion", "psychological_manipulation"]
+        },
+        "tactic_code": { "type": "string" },
+        "signal_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence_quote": { "type": "string" },
+        "playbook_ref_id": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "RiskAssessmentResult": {
+      "type": "object",
+      "required": [
+        "assessment_id",
+        "overall_score",
+        "severity",
+        "confidence_band",
+        "domain_scores",
+        "escalation_delta",
+        "detected_tactics",
+        "summary_explanation",
+        "recommended_actions",
+        "degraded_mode",
+        "pipeline_version"
+      ],
+      "properties": {
+        "assessment_id": { "type": "string", "format": "uuid" },
+        "overall_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "severity": { "enum": ["LOW", "MODERATE", "HIGH", "CRITICAL"] },
+        "confidence_band": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "domain_scores": {
+          "type": "object",
+          "required": ["financial_scam", "honey_trap", "sextortion", "psychological_manipulation"],
+          "properties": {
+            "financial_scam": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "honey_trap": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "sextortion": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "psychological_manipulation": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "escalation_delta": { "type": "number" },
+        "detected_tactics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DetectedTactic" }
+        },
+        "summary_explanation": { "type": "string" },
+        "recommended_actions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "degraded_mode": { "type": "boolean" },
+        "pipeline_version": { "type": "string" }
+      }
+    }
+  }
+}
