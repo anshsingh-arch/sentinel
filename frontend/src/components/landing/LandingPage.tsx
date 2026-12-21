@@ -206,7 +206,10 @@ export function LandingPage() {
   };
 
   return (
-    <div className="sl-root">
+    <div className={`sl-root ${isScrolled ? "is-scrolled" : ""}`}>
+      {/* Full-Page Floating 3D Thread Layer (glides across all sections behind Liquid Glass) */}
+      <HeroFlowCanvas />
+
       {/* Fixed Header with iPhone-Style Scrolled Background & Text Blur */}
       <header className={`sl-header-wrap ${isScrolled ? "is-scrolled" : ""}`}>
         <div className="sl-w">
@@ -264,9 +267,8 @@ export function LandingPage() {
       </header>
 
       <main id="top" className="sl-main">
-        {/* Hero with Floating 3D Threads (#fx) */}
+        {/* Hero */}
         <div className="sl-w sl-hero">
-          <HeroFlowCanvas />
           <div className="sl-hero-content">
             <p className="sl-eye">AI-powered proactive threat intelligence</p>
             <h1 className="sl-h1">
