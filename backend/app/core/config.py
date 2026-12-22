@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     hf_classifier_model: str = "facebook/bart-large-mnli"
     embedding_dimension: int = 384
 
+    # External Threat Intelligence (public-apis: URLhaus, Shodan InternetDB, optional VT/GSB)
+    enable_external_threat_intel: bool = False
+    threat_intel_timeout_seconds: float = 4.0
+    virustotal_api_key: str = ""
+    google_safe_browsing_api_key: str = ""
+
     # Security & limits
     ws_ticket_ttl_seconds: int = Field(default=30, ge=5, le=120)
     rate_limit_requests_per_minute: int = Field(default=60, ge=1)

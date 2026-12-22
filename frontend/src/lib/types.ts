@@ -52,6 +52,155 @@ export interface SupportingMessageEvidence {
   prescam_tactic?: string | null;
 }
 
+export interface RiskTimelinePoint {
+  sequence_no: number;
+  sender_role: SenderRole;
+  stage: string;
+  detected_tactics: string[];
+  risk_score: number;
+  severity: Severity;
+  risk_delta: number;
+  new_findings: string[];
+  reason_for_change: string;
+}
+
+export interface ConversationProgressionMetrics {
+  current_stage: string;
+  stage_sequence: string[];
+  tactic_transitions: string[];
+  suspicious_request_count: number;
+  urgency_escalation_count: number;
+  secrecy_isolation_count: number;
+  financial_demand_count: number;
+  threat_escalation_count: number;
+  peak_risk_score: number;
+  risk_velocity: number;
+}
+
+export interface EarlyWarningPrediction {
+  target: string;
+  probability: number;
+  alert_triggered: boolean;
+  rationale: string;
+}
+
+export interface NextActionForecast {
+  likely_next_action: string;
+  likely_next_tactic: string;
+  probability: number;
+  rationale: string;
+  is_research_estimate: boolean;
+  disclaimer: string;
+}
+
+export interface MultiTurnIntelligence {
+  timeline: RiskTimelinePoint[];
+  progression: ConversationProgressionMetrics;
+  early_warnings: EarlyWarningPrediction[];
+  overall_early_warning_score: number;
+  early_warning_triggered: boolean;
+  next_action_forecast?: NextActionForecast | null;
+  model_version: string;
+}
+
+export interface VerifiedSourceReference {
+  chunk_id: string;
+  source_title: string;
+  url: string;
+  publication_date?: string | null;
+  retrieval_date: string;
+  jurisdiction: string;
+  source_version: string;
+  source_type: string;
+  reliability_assessment: string;
+  domain: ThreatDomain;
+  tactic_code: string;
+  verified_excerpt: string;
+  official_guidance: string;
+  similarity: number;
+}
+
+export interface KnowledgeGraphChain {
+  suspicious_phrase: string;
+  behavioural_signal: string;
+  psychological_tactic: string;
+  scam_category: ThreatDomain;
+  recommended_safety_action: string;
+  tactic_code: string;
+}
+
+export interface RAGIntelligenceResult {
+  verified_sources: VerifiedSourceReference[];
+  ai_contextual_explanation: string;
+  knowledge_graph_chains: KnowledgeGraphChain[];
+  retrieval_model: string;
+  embedding_dimension: number;
+  prompt_injection_sanitized: boolean;
+  separation_notice: string;
+}
+
+export interface KnowledgeSourceMetadata {
+  source_id?: string | null;
+  source_title: string;
+  url: string;
+  publication_date?: string | null;
+  retrieval_date: string;
+  jurisdiction: string;
+  source_version: string;
+  source_type: string;
+  reliability_assessment: string;
+}
+
+export interface KnowledgeChunkRecord {
+  chunk_id: string;
+  source: KnowledgeSourceMetadata;
+  domain: ThreatDomain;
+  tactic_code: string;
+  title: string;
+  content: string;
+  guidance: string;
+  similarity: number;
+  rank_score: number;
+}
+
+export interface DashboardStatsResponse {
+  total_conversations: number;
+  active_conversations: number;
+  total_analyses: number;
+  open_alerts: number;
+  high_or_critical_analyses: number;
+  average_risk_score: number;
+  severity_distribution: Record<Severity, number>;
+  recent_conversations: ConversationSummary[];
+}
+
+export interface HistoryItem {
+  assessment_id: string;
+  conversation_id: string;
+  conversation_title: string;
+  overall_score: number;
+  severity: Severity;
+  confidence_band: ConfidenceBand;
+  domain_scores: DomainScores;
+  summary_explanation: string;
+  created_at: string;
+}
+
+export interface PaginatedHistoryResponse {
+  items: HistoryItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface UserProfileResponse {
+  user_id: string;
+  role: string;
+  display_name?: string | null;
+  locale: string;
+  ephemeral_default: boolean;
+}
+
 export interface RiskAssessmentResult {
   assessment_id: string;
   conversation_id?: string | null;
@@ -68,6 +217,8 @@ export interface RiskAssessmentResult {
   psychological_tactics?: string[];
   summary_explanation: string;
   recommended_actions: string[];
+  multiturn?: MultiTurnIntelligence | null;
+  rag_intelligence?: RAGIntelligenceResult | null;
   degraded_mode: boolean;
   pipeline_version: string;
   created_at: string;

@@ -833,8 +833,23 @@
   color: var(--t);
 }
 
+.sl-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+/* Mobile-only header elements (strictly hidden on tablet & laptop) */
+.sl-mobile-act,
+.sl-mobile-menu {
+  display: none;
+}
+
 /* ============================================================================
    Responsive Header & Mobile Spacing
+   Desktop/Laptop (>= 700px) preserves the original design exactly.
+   Phone (<= 699px) uses a sleek single-line header + frosted drawer + uniform rhythm.
    ============================================================================ */
 @media (min-width: 700px) {
   .sl-nav {
@@ -870,41 +885,349 @@
 }
 
 @media (max-width: 699px) {
+  .sl-w {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sl-header-wrap {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+  }
+
+  /* Single-line sleek pill header on phone */
   .sl-nav {
-    padding: 10px 14px;
-    border-radius: 24px;
+    flex-wrap: nowrap;
+    padding: 7px 8px 7px 14px;
+    border-radius: 99px;
+    gap: 10px;
   }
-  .sl-links {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
+
+  .sl-logo {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    gap: 8px;
   }
-  .sl-links a {
-    flex: 1;
-    padding: 0 4px;
+
+  .sl-logo svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Hide desktop center pill & Sign In row on phone */
+  .sl-links,
+  .sl-act {
+    display: none;
+  }
+
+  /* Show compact single-line phone controls */
+  .sl-mobile-act {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sl-mobile-cta {
+    padding: 8px 14px;
     font-size: 12px;
+    line-height: 1.1;
+    white-space: nowrap;
+    min-height: 36px;
   }
+
+  .sl-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--t);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  .sl-menu-btn:active {
+    transform: scale(0.94);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Frosted liquid-glass mobile dropdown sheet */
+  .sl-mobile-menu {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 22px;
+    background: linear-gradient(
+      175deg,
+      rgba(28, 20, 24, 0.92) 0%,
+      rgba(14, 9, 11, 0.95) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(28px) saturate(1.9);
+    -webkit-backdrop-filter: blur(28px) saturate(1.9);
+    animation: sl-menu-drop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes sl-menu-drop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -8px, 0) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .sl-mobile-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .sl-mobile-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--m);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .sl-mobile-links a.on,
+  .sl-mobile-links a:active {
+    color: var(--t);
+    border-color: rgba(245, 107, 234, 0.45);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16),
+      rgba(245, 107, 234, 0.14)
+    );
+  }
+
+  .sl-mobile-menu-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sl-mobile-menu-foot .sl-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+
+  /* Balanced top offset matching single-line header */
   .sl-main {
-    padding-top: calc(134px + env(safe-area-inset-top, 0px));
+    padding-top: calc(78px + env(safe-area-inset-top, 0px));
   }
+
   .sl-hero {
-    padding-top: 28px;
-    padding-bottom: 48px;
+    padding-top: 24px;
+    padding-bottom: 44px;
+    row-gap: 32px;
   }
+
+  .sl-eye {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  .sl-h1 {
+    font-size: clamp(2.15rem, 9.6vw, 3.1rem);
+    line-height: 1.07;
+    margin: 14px 0 16px;
+  }
+
+  .sl-h2 {
+    font-size: clamp(1.6rem, 6.8vw, 2.2rem);
+    line-height: 1.15;
+    max-width: 100%;
+  }
+
+  .sl-sub {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .sl-cta {
+    margin: 22px 0 14px;
+    gap: 10px;
+  }
+
+  .sl-cta .sl-btn {
+    flex: 1 1 auto;
+    min-height: 46px;
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
   .sl-app {
     padding: 18px;
+    border-radius: 20px;
+    transform: none;
     --x: 0deg;
     --y: 0deg;
   }
+
+  .sl-stage {
+    animation: none;
+  }
+
+  .sl-node {
+    width: 88%;
+    padding: 11px 14px;
+    font-size: 13.5px;
+  }
+
+  .sl-risk {
+    padding: 14px;
+  }
+
+  .sl-time {
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .sl-time span:first-child {
+    text-align: left;
+  }
+
+  .sl-time span:last-child {
+    text-align: right;
+  }
+
+  .sl-log {
+    font-size: 11.5px;
+    line-height: 1.7;
+  }
+
   .sl-alert {
     width: 100%;
-    margin-top: 8px;
+    margin: 12px 0 0;
+    padding: 12px 15px;
+    border-radius: 16px;
+    font-size: 13px;
   }
-  .sl-show {
-    padding: 22px;
+
+  /* Uniform mobile section spacing & single-column safety */
+  .sl-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .sl-cols {
+    grid-template-columns: 1fr;
     gap: 24px;
+    margin-top: 28px;
   }
+
+  .sl-cols > div {
+    padding-top: 16px;
+  }
+
+  .sl-cap {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+    margin-top: 28px;
+  }
+
+  .sl-cap > div {
+    padding-top: 20px;
+  }
+
+  .sl-viz {
+    height: auto;
+    min-height: 44px;
+    margin-bottom: 12px;
+  }
+
+  .sl-steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 14px;
+    margin-top: 28px;
+  }
+
+  .sl-steps > div {
+    padding-right: 0;
+    padding-top: 14px;
+  }
+
+  .sl-show {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 22px;
+    margin-top: 26px;
+    border-radius: 20px;
+  }
+
+  .sl-show li {
+    padding: 9px 0;
+    font-size: 13.5px;
+  }
+
   .sl-final {
-    padding: 52px 20px;
+    padding: 44px 20px;
+    border-radius: 20px;
+  }
+
+  .sl-final p {
+    font-size: 14.5px;
+    margin-bottom: 22px;
+  }
+
+  .sl-final .sl-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .sl-wolf3d {
+    height: 220px;
+    margin-bottom: 10px;
+  }
+
+  .sl-footer {
+    margin-top: 20px;
+    padding-top: 24px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sl-cta {
+    flex-direction: column;
+  }
+  .sl-cta .sl-btn {
+    width: 100%;
+  }
+  .sl-steps {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .sl-mobile-cta {
+    padding: 8px 11px;
+    font-size: 11.5px;
   }
 }

@@ -1,7 +1,13 @@
 """Authentication helper routes (WebSocket ticket issuance)."""
 
-from fastapi import APIRouter, Depends
+import time
+from uuid import NAMESPACE_DNS, uuid5
 
+import jwt
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pydantic import BaseModel, Field
+
+from app.core.config import Settings, get_settings
 from app.core.security import (
     AuthenticatedUser,
     WSTicketStore,
@@ -34,6 +40,18 @@ async def update_my_profile(
     return repo.update_profile(user.user_id, payload)
 
 
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_my_account_data(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+) -> Response:
+    """Permanently delete all conversations, reports, and data owned by the authenticated user."""
+    convs = repo.list_conversations(user.user_id, limit=500, offset=0)
+    for conv in convs:
+        repo.delete_conversation(user.user_id, conv.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/ws-ticket", response_model=WSTicketResponse)
 async def issue_ws_ticket(
     payload: WSTicketRequest,
@@ -50,3 +68,73 @@ async def issue_ws_ticket(
         expires_in_seconds=ttl,
         ws_path=f"/ws/v1/conversations/{payload.conversation_id}",
     )
+
+
+class DevAuthRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=6, max_length=128)
+    display_name: str | None = Field(default=None, max_length=120)
+
+
+class DevAuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: str
+    email: str
+
+
+def _mint_local_dev_jwt(
+    email: str,
+    settings: Settings,
+    repo: SentinelRepository,
+    display_name: str | None = None,
+) -> DevAuthResponse:
+    if settings.app_env != "development" or settings.data_backend != "memory":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Local development auth is disabled outside development memory mode.",
+        )
+    if not settings.supabase_jwt_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="SUPABASE_JWT_SECRET is not configured on the backend.",
+        )
+    normalized_email = email.strip().lower()
+    user_id = uuid5(NAMESPACE_DNS, f"sentinel-dev:{normalized_email}")
+    repo.get_profile(user_id, role="analyst_admin")
+    token = jwt.encode(
+        {
+            "sub": str(user_id),
+            "email": normalized_email,
+            "aud": settings.supabase_jwt_audience,
+            "exp": int(time.time()) + 86_400,
+            "app_metadata": {"role": "analyst_admin"},
+        },
+        settings.supabase_jwt_secret,
+        algorithm="HS256",
+    )
+    return DevAuthResponse(
+        access_token=token,
+        user_id=str(user_id),
+        email=normalized_email,
+    )
+
+
+@router.post("/dev-login", response_model=DevAuthResponse)
+async def local_dev_login(
+    payload: DevAuthRequest,
+    settings: Settings = Depends(get_settings),
+    repo: SentinelRepository = Depends(get_repository),
+) -> DevAuthResponse:
+    """Development-only email/password sign-in when Supabase is not configured."""
+    return _mint_local_dev_jwt(payload.email, settings, repo, payload.display_name)
+
+
+@router.post("/dev-register", response_model=DevAuthResponse)
+async def local_dev_register(
+    payload: DevAuthRequest,
+    settings: Settings = Depends(get_settings),
+    repo: SentinelRepository = Depends(get_repository),
+) -> DevAuthResponse:
+    """Development-only registration when Supabase is not configured."""
+    return _mint_local_dev_jwt(payload.email, settings, repo, payload.display_name)

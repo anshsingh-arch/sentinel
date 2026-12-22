@@ -3,7 +3,10 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from pydantic import BaseModel, Field
 
+from app.ai.threat_intel import ThreatIntelService, ThreatIntelVerdict
+from app.core.config import Settings, get_settings
 from app.core.security import AuthenticatedUser, get_current_user, require_admin
 from app.schemas.common import ThreatDomain
 from app.schemas.rag import (
@@ -24,6 +27,21 @@ from app.services.analysis_orchestrator import (
 router = APIRouter(tags=["knowledge"])
 
 _MAX_PDF_BYTES = 5 * 1024 * 1024  # 5 MiB
+
+
+class CheckIndicatorRequest(BaseModel):
+    indicator: str = Field(..., min_length=3, max_length=2000)
+
+
+@router.post("/knowledge/check-indicator", response_model=ThreatIntelVerdict)
+async def check_threat_indicator(
+    payload: CheckIndicatorRequest,
+    _user: AuthenticatedUser = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+) -> ThreatIntelVerdict:
+    """Check a URL, domain, or IP via local heuristics + public-apis threat feeds."""
+    service = ThreatIntelService(settings)
+    return await service.check_indicator(payload.indicator)
 
 
 @router.get("/knowledge/sources", response_model=list[KnowledgeSourceMetadata])

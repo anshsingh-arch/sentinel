@@ -251,7 +251,7 @@ export default function AnalyzePage() {
 
   return (
     <AppShell>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
         <div>
           <p className="text-xs font-bold tracking-[0.14em] text-[var(--g)] uppercase">
             Real-Time Threat Intelligence
@@ -261,20 +261,20 @@ export default function AnalyzePage() {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => {
               resetSession();
               setMode("ephemeral");
             }}
-            className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+            className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 ${
               mode === "ephemeral"
                 ? "border-[var(--g)] bg-white/10 text-[var(--t)]"
                 : "border-[var(--line)] text-[var(--m)]"
             }`}
           >
-            Ephemeral Mode (Zero Storage)
+            Ephemeral Mode
           </button>
           <button
             type="button"
@@ -282,13 +282,13 @@ export default function AnalyzePage() {
               resetSession();
               setMode("live_ws");
             }}
-            className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+            className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 ${
               mode === "live_ws"
                 ? "border-[var(--a)] bg-white/10 text-[var(--t)]"
                 : "border-[var(--line)] text-[var(--m)]"
             }`}
           >
-            Live WebSocket Stream
+            Live WebSocket
           </button>
           <button
             type="button"
@@ -296,7 +296,7 @@ export default function AnalyzePage() {
               resetSession();
               setMode("screenshot");
             }}
-            className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+            className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 ${
               mode === "screenshot"
                 ? "border-[var(--g)] bg-white/10 text-[var(--t)]"
                 : "border-[var(--line)] text-[var(--m)]"
@@ -331,9 +331,9 @@ export default function AnalyzePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Left: Transcript & Input */}
-        <div className="sentinel-glass flex flex-col p-6">
+        <div className="sentinel-glass flex flex-col p-4 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-bold">
               <Radio className={`h-4 w-4 ${wsConnected ? "text-[var(--g)]" : "text-[var(--m)]"}`} />

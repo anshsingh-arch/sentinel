@@ -323,6 +323,16 @@ select:focus-visible {
   will-change: transform;
 }
 
+@media (max-width: 639px) {
+  .sentinel-glass {
+    border-radius: 20px;
+  }
+  .sentinel-btn,
+  .sentinel-btn-alt {
+    min-height: 40px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::after,

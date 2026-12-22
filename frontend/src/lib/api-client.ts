@@ -4,16 +4,24 @@ import type {
   AlertStatus,
   ConversationDetail,
   ConversationSummary,
+  DashboardStatsResponse,
   ExtractedChatMessage,
+  KnowledgeChunkRecord,
+  KnowledgeGraphChain,
+  KnowledgeSourceMetadata,
   MessageCreate,
+  MultiTurnIntelligence,
   OCRLanguage,
+  PaginatedHistoryResponse,
   PlaybookItem,
   RiskAssessmentResult,
   ScreenshotAnalyseResponse,
   ScreenshotExtractResponse,
   SessionDetailResponse,
+  Severity,
   SourceChannel,
   ThreatDomain,
+  UserProfileResponse,
   WSTicketResponse,
 } from "@/lib/types";
 
@@ -167,4 +175,78 @@ export const sentinelApi = {
 
   deleteRealtimeSession: (sessionId: string) =>
     request<void>(`/api/v1/sessions/${sessionId}`, { method: "DELETE" }),
+
+  analyse: (payload: {
+    conversation_id?: string | null;
+    messages?: MessageCreate[];
+    window_size?: number;
+  }) =>
+    request<RiskAssessmentResult>("/api/v1/analyse", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getAnalysis: (assessmentId: string) =>
+    request<RiskAssessmentResult>(`/api/v1/analyses/${assessmentId}`),
+
+  getConversationTimeline: (conversationId: string) =>
+    request<MultiTurnIntelligence>(`/api/v1/conversations/${conversationId}/timeline`),
+
+  getDashboardStats: () => request<DashboardStatsResponse>("/api/v1/dashboard/stats"),
+
+  getHistory: (params?: { limit?: number; offset?: number; min_severity?: Severity }) => {
+    const qs = new URLSearchParams();
+    if (params?.limit) qs.set("limit", String(params.limit));
+    if (params?.offset) qs.set("offset", String(params.offset));
+    if (params?.min_severity) qs.set("min_severity", params.min_severity);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<PaginatedHistoryResponse>(`/api/v1/history${suffix}`);
+  },
+
+  getProfile: () => request<UserProfileResponse>("/api/v1/auth/me"),
+
+  updateProfile: (payload: {
+    display_name?: string;
+    locale?: string;
+    ephemeral_default?: boolean;
+  }) =>
+    request<UserProfileResponse>("/api/v1/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteAccountData: () => request<void>("/api/v1/auth/me", { method: "DELETE" }),
+
+  devLogin: (email: string, password: string) =>
+    request<{ access_token: string; user_id: string; email: string }>("/api/v1/auth/dev-login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  devRegister: (email: string, password: string, displayName?: string) =>
+    request<{ access_token: string; user_id: string; email: string }>("/api/v1/auth/dev-register", {
+      method: "POST",
+      body: JSON.stringify({ email, password, display_name: displayName }),
+    }),
+
+  listKnowledgeSources: () => request<KnowledgeSourceMetadata[]>("/api/v1/knowledge/sources"),
+
+  searchKnowledge: (payload: {
+    query: string;
+    domain?: ThreatDomain | null;
+    jurisdiction?: string | null;
+    top_k?: number;
+  }) =>
+    request<KnowledgeChunkRecord[]>("/api/v1/knowledge/search", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  queryKnowledgeGraph: (params?: { tactic_code?: string; scam_category?: ThreatDomain }) => {
+    const qs = new URLSearchParams();
+    if (params?.tactic_code) qs.set("tactic_code", params.tactic_code);
+    if (params?.scam_category) qs.set("scam_category", params.scam_category);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<KnowledgeGraphChain[]>(`/api/v1/knowledge/graph${suffix}`);
+  },
 };

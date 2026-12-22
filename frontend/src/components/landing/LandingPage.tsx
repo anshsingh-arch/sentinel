@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -27,6 +28,7 @@ const NAV_TABS = [
 export function LandingPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const pillRef = useRef<HTMLSpanElement | null>(null);
@@ -133,6 +135,23 @@ export function LandingPage() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Close mobile menu on Escape or resize up to desktop
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    const onResizeDesktop = () => {
+      if (window.innerWidth >= 700) setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResizeDesktop, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResizeDesktop);
+    };
+  }, [mobileMenuOpen]);
 
   // Scroll-reveal & scroll-spy observers
   useEffect(() => {
@@ -258,11 +277,69 @@ export function LandingPage() {
 
             <div className="sl-act">
               <Link href="/login">Sign In</Link>
-              <Link className="sl-btn" href="/analyze">
+              <Link className="sl-btn" href="/register">
                 Get Protected
               </Link>
             </div>
+
+            {/* Mobile-only compact controls (hidden on laptop/desktop >= 700px) */}
+            <div className="sl-mobile-act">
+              <Link className="sl-btn sl-mobile-cta" href="/register">
+                Get Protected
+              </Link>
+              <button
+                type="button"
+                className="sl-menu-btn"
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+              >
+                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
           </nav>
+
+          {/* Mobile-only frosted liquid-glass dropdown sheet */}
+          {mobileMenuOpen && (
+            <div
+              className="sl-glass sl-mobile-menu"
+              role="dialog"
+              aria-label="Mobile navigation"
+            >
+              <div className="sl-mobile-links">
+                {NAV_TABS.map((tab, i) => (
+                  <a
+                    key={tab.href}
+                    href={tab.href}
+                    className={activeTab === i ? "on" : ""}
+                    onClick={() => {
+                      scrollLockUntil.current = Date.now() + 900;
+                      setActiveTab(i);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    {tab.label}
+                  </a>
+                ))}
+              </div>
+              <div className="sl-mobile-menu-foot">
+                <Link
+                  href="/login"
+                  className="sl-btn alt"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/analyse"
+                  className="sl-btn"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Analyse Chat
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
@@ -282,7 +359,7 @@ export function LandingPage() {
               harm.
             </p>
             <div className="sl-cta">
-              <Link className="sl-btn" href="/analyze">
+              <Link className="sl-btn" href="/analyse">
                 Analyse a Conversation
               </Link>
               <Link className="sl-btn alt" href="/dashboard">
@@ -532,7 +609,7 @@ export function LandingPage() {
           <div className="sl-glass sl-final" onPointerMove={handleGlassMove}>
             <h2 className="sl-h2">Don&apos;t wait for the warning signs to become losses.</h2>
             <p>Understand suspicious behaviour before it becomes a threat.</p>
-            <Link className="sl-btn" href="/analyze">
+            <Link className="sl-btn" href="/register">
               Get Started with SENTINEL
             </Link>
           </div>
@@ -547,9 +624,11 @@ export function LandingPage() {
           SENTINEL
         </div>
         <p>A prototype for understanding risky conversations.</p>
-        <p>
-          <Link href="/analyze">Analyzer</Link> &nbsp; <Link href="/dashboard">Platform</Link>{" "}
-          &nbsp; <a href="#capabilities">Capabilities</a> &nbsp; <a href="#security">Privacy</a>
+        <p className="sl-footer-links">
+          <Link href="/analyse">Analyse</Link>
+          <Link href="/dashboard">Platform</Link>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#security">Privacy</a>
         </p>
         <p>© 2026 SENTINEL</p>
       </footer>
