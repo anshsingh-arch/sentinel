@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SentinelLoaderProvider } from "@/components/brand/SentinelLoader";
+import { AppHeader } from "@/components/layout/AppHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +24,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <SentinelLoaderProvider>
+          <AppHeader />
+          {children}
+        </SentinelLoaderProvider>
+      </body>
     </html>
   );
 }

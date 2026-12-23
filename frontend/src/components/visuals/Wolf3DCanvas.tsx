@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const PALETTE: [string, string] = ["245,107,234", "195,212,92"];
+const PALETTE: [string, string] = ["255,140,66", "195,212,92"];
 
 const VERTICES: readonly [number, number, number][] = [
   [0.85, -1.15, -0.1],

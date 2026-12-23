@@ -265,7 +265,7 @@ function DashboardContent() {
                             height: `${Math.max(8, pt.overall_score)}%`,
                             background:
                               pt.overall_score >= 50
-                                ? "linear-gradient(180deg, var(--a), #8b2d7d)"
+                                ? "linear-gradient(180deg, var(--a), #b34d14)"
                                 : "linear-gradient(180deg, var(--g), var(--forest))",
                           }}
                         />

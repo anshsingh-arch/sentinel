@@ -3,8 +3,10 @@
 import { Menu, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { useSentinelLoader } from "@/components/brand/SentinelLoader";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import "./landing.css";
 
@@ -26,9 +28,20 @@ const NAV_TABS = [
 ] as const;
 
 export function LandingPage() {
+  const router = useRouter();
+  const { show: showLoader } = useSentinelLoader();
   const [activeTab, setActiveTab] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleOpenSignIn = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    showLoader();
+    window.setTimeout(() => {
+      router.push("/login");
+    }, 260);
+  };
 
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const pillRef = useRef<HTMLSpanElement | null>(null);
@@ -276,7 +289,9 @@ export function LandingPage() {
             </div>
 
             <div className="sl-act">
-              <Link href="/login">Sign In</Link>
+              <Link href="/login" onClick={handleOpenSignIn}>
+                Sign In
+              </Link>
               <Link className="sl-btn" href="/register">
                 Get Protected
               </Link>
@@ -323,11 +338,7 @@ export function LandingPage() {
                 ))}
               </div>
               <div className="sl-mobile-menu-foot">
-                <Link
-                  href="/login"
-                  className="sl-btn alt"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
+                <Link href="/login" className="sl-btn alt" onClick={handleOpenSignIn}>
                   Sign In
                 </Link>
                 <Link
@@ -501,13 +512,6 @@ export function LandingPage() {
               </div>
               <h3 className="sl-h3">Proactive Risk Prediction</h3>
               <p>Identify suspicious developments before a harmful request occurs.</p>
-            </div>
-            <div>
-              <div className="sl-viz">
-                <span className="sl-tag">&ldquo;keep our plan between us&rdquo; → secrecy</span>
-              </div>
-              <h3 className="sl-h3">Explainable AI</h3>
-              <p>Show the actual conversational evidence behind every warning.</p>
             </div>
           </div>
         </section>
