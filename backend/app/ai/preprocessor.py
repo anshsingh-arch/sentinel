@@ -36,6 +36,14 @@ _HINGLISH_MARKERS: frozenset[str] = frozenset(
         "bhai",
         "madam",
         "sirji",
+        "kisi",
+        "mat",
+        "batana",
+        "bharosa",
+        "pyaar",
+        "humare",
+        "hamare",
+        "beech",
     }
 )
 
@@ -60,11 +68,13 @@ def _deobfuscate_tokens(text: str) -> str:
 
 
 def detect_language_hint(text: str) -> str:
-    """Tag text as 'hi' (Devanagari), 'hinglish', 'en', or 'unknown'."""
+    """Tag text as 'hi' (Devanagari), 'kn' (Kannada), 'hinglish', 'en', or 'unknown'."""
     if not text.strip():
         return "unknown"
     if any("\u0900" <= ch <= "\u097f" for ch in text):
         return "hi"
+    if any("\u0c80" <= ch <= "\u0cff" for ch in text):
+        return "kn"
     tokens = set(re.findall(r"[a-zA-Z]+", text.lower()))
     if len(tokens & _HINGLISH_MARKERS) >= 2:
         return "hinglish"

@@ -30,7 +30,11 @@ PRESCAM_RULES: tuple[DetectorRule, ...] = (
             r"|customs\s*seized\s*your\s*parcel"
             r"|stay\s*on\s*(?:video\s*call|skype|whatsapp)\s*(?:until|or\s*police)"
             r"|cbi\s*officer|enforcement\s*directorate"
-            r"|rbi\s*compliance\s*officer|income\s*tax\s*officer)",
+            r"|rbi\s*compliance\s*officer|income\s*tax\s*officer)"
+            r"|डिजिटल\s*अरेस्ट|अरेस्ट\s*वारंट|साइबर\s*(?:सेल|पुलिस)|सीबीआई\s*(?:अधिकारी|ऑफिसर)"
+            r"|कस्टम्स\s*ने.{0,20}पार्सल"
+            r"|ಡಿಜಿಟಲ್\s*ಅರೆಸ್ಟ್|ಅರೆಸ್ಟ್\s*ವಾರಂಟ್|ಸೈಬರ್\s*(?:ಸೆಲ್|ಪೊಲೀಸ್)|ಸಿಬಿಐ\s*ಅಧಿಕಾರಿ"
+            r"|ಕಸ್ಟಮ್ಸ್.{0,20}ಪಾರ್ಸೆಲ್",
             re.IGNORECASE,
         ),
         explanation=(
@@ -51,7 +55,9 @@ PRESCAM_RULES: tuple[DetectorRule, ...] = (
             r"(?:you\s*(?:have\s*)?won\s*(?:a\s*)?(?:lottery|jackpot|prize|cashback)"
             r"|guaranteed\s*(?:daily|weekly|monthly)?\s*(?:returns?|profit|income)"
             r"|earn\s*(?:rs\.?|inr|₹|\$)\s*\d[\d,]*\s*(?:daily|per\s*day|from\s*home)"
-            r"\s*(?:easily|guaranteed)?)",
+            r"\s*(?:easily|guaranteed)?)"
+            r"|लॉटरी\s*(?:जीती|लगी)|रोज़?\s*गारंटीड\s*(?:कमाई|प्रॉफिट|मुनाफा)"
+            r"|ಲಾಟರಿ\s*ಗೆದ್ದಿದ್ದೀರಿ|ಪ್ರತಿದಿನ\s*ಗ್ಯಾರಂಟಿ\s*(?:ಆದಾಯ|ಲಾಭ)",
             re.IGNORECASE,
         ),
         explanation=(
@@ -72,7 +78,9 @@ PRESCAM_RULES: tuple[DetectorRule, ...] = (
         pattern=re.compile(
             r"(?:account\s*(?:will\s*be|has\s*been)\s*(?:blocked|frozen|suspended|terminated)"
             r"|account\s*block\s*ho\s*jayega|legal\s*action\s*will\s*be\s*taken"
-            r"|police\s*will\s*(?:arrest|come\s*to\s*your\s*house)|permanent\s*ban\s*unless)",
+            r"|police\s*will\s*(?:arrest|come\s*to\s*your\s*house)|permanent\s*ban\s*unless)"
+            r"|(?:खाता|अकाउंट)\s*(?:ब्लॉक|बंद|फ्रीज)\s*हो\s*जाएगा|पुलिस\s*गिरफ्तार|कानूनी\s*कार्रवाई"
+            r"|(?:ಖಾತೆ|ಅಕೌಂಟ್)\s*(?:ಬ್ಲಾಕ್|ಬಂದ್|ಫ್ರೀಜ್)\s*(?:ಆಗುತ್ತದೆ|ಆಗಲಿದೆ)|ಪೊಲೀಸರು\s*ಬಂಧಿಸುತ್ತಾರೆ|ಕಾನೂನು\s*ಕ್ರಮ",
             re.IGNORECASE,
         ),
         explanation=(
@@ -116,7 +124,9 @@ PRESCAM_RULES: tuple[DetectorRule, ...] = (
             r"(?:within\s*(?:5|10|15|30)\s*minutes|act\s*immediately\s*or"
             r"|last\s*(?:warning|chance)\s*today|turant\s*(?:karo|bhejo)"
             r"|only\s*(?:1|2|3)\s*spots?\s*left"
-            r"|exclusive\s*offer\s*expires\s*in|once[\s-]*in[\s-]*a[\s-]*lifetime)",
+            r"|exclusive\s*offer\s*expires\s*in|once[\s-]*in[\s-]*a[\s-]*lifetime)"
+            r"|(?:5|10|15|30)\s*मिनट\s*(?:के\s*अंदर|में)|आखिरी\s*चेतावनी|तुरंत\s*(?:करो|भेजो|करें)"
+            r"|(?:5|10|15|30)\s*ನಿಮಿಷ(?:ಗಳಲ್ಲಿ|ದ\s*ಒಳಗೆ)|ಕೊನೆಯ\s*ಎಚ್ಚರಿಕೆ|ತಕ್ಷಣ\s*(?:ಮಾಡಿ|ಕಳುಹಿಸಿ)",
             re.IGNORECASE,
         ),
         explanation=(

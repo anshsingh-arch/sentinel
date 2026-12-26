@@ -1,6 +1,7 @@
 """Stage 4: Schema-bound LLM reasoner with multi-provider support and strict validation."""
 
 import json
+import re
 from typing import Protocol
 
 import httpx
@@ -13,6 +14,55 @@ from app.core.config import Settings
 from app.schemas.common import ThreatDomain
 from app.schemas.conversation import DomainScores
 
+DEFAULT_UNCERTAINTY_NOTE = (
+    "SENTINEL evaluates behavioural patterns in the provided text and cannot determine "
+    "intent with certainty or confirm criminal wrongdoing."
+)
+
+# Guardrail patterns that rewrite overly certain accusatory statements into pattern language.
+_ACCUSATORY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(
+            r"\b(?:this person |the sender |they |he |she )?"
+            r"is\s+(?:definitely|certainly|clearly|100%\s*)\s+"
+            r"a\s+(?:scammer|fraudster|criminal|con\s*artist|blackmailer|perpetrator)\b",
+            re.IGNORECASE,
+        ),
+        "shows patterns commonly associated with fraud or manipulation",
+    ),
+    (
+        re.compile(
+            r"\b(?:confirmed|proven|definite)\s+(?:scammer|fraudster|criminal|blackmailer)\b",
+            re.IGNORECASE,
+        ),
+        "pattern consistent with elevated fraud risk",
+    ),
+    (
+        re.compile(
+            r"\b(?:is|are)\s+a\s+(?:criminal|scammer|fraudster|blackmailer)\b",
+            re.IGNORECASE,
+        ),
+        "may exhibit patterns associated with fraud or coercion",
+    ),
+)
+
+
+def ensure_non_accusatory(text: str) -> str:
+    """Soften any definitive criminal-certainty claims into probabilistic pattern phrasing."""
+    sanitized = text.strip()
+    for pattern, replacement in _ACCUSATORY_PATTERNS:
+        sanitized = pattern.sub(replacement, sanitized)
+    return sanitized
+
+
+class LLMEvidenceAnnotation(BaseModel):
+    """Per-message quoted evidence returned by Stage 4 reasoning."""
+
+    sequence_no: int = Field(..., ge=1)
+    quoted_phrase: str = Field(..., min_length=1, max_length=500)
+    tactic: str = Field(..., min_length=1, max_length=120)
+    explanation: str = Field(..., min_length=4, max_length=600)
+
 
 class LLMReasoningOutput(BaseModel):
     """Strict schema enforced on Stage 4 LLM outputs."""
@@ -20,6 +70,8 @@ class LLMReasoningOutput(BaseModel):
     domain_scores: DomainScores
     summary_explanation: str = Field(..., min_length=10, max_length=1200)
     recommended_actions: list[str] = Field(default_factory=list, max_length=8)
+    evidence_annotations: list[LLMEvidenceAnnotation] = Field(default_factory=list, max_length=20)
+    uncertainty_note: str = Field(default=DEFAULT_UNCERTAINTY_NOTE, max_length=600)
 
 
 class LLMReasoner(Protocol):
@@ -63,6 +115,16 @@ class MockLLMReasoner:
             if pb.guidance and pb.guidance not in actions and len(actions) < 5:
                 actions.append(pb.guidance)
 
+        annotations: list[LLMEvidenceAnnotation] = [
+            LLMEvidenceAnnotation(
+                sequence_no=max(1, hit.sequence_no),
+                quoted_phrase=hit.evidence_quote[:480],
+                tactic=hit.tactic_code.replace("_", " ").title(),
+                explanation=ensure_non_accusatory(hit.explanation)[:580],
+            )
+            for hit in hits[:12]
+        ]
+
         if hits:
             codes = ", ".join(dict.fromkeys(h.tactic_code for h in hits[:3]))
             rag_note = (
@@ -71,8 +133,9 @@ class MockLLMReasoner:
                 else ""
             )
             summary = (
-                f"Observed high-signal indicators ({codes}) across {len(redacted_lines)} "
-                f"analyzed message(s).{rag_note}"
+                f"Observed behavioural indicators ({codes}) across {len(redacted_lines)} "
+                f"analyzed message(s) that may suggest elevated fraud or manipulation risk."
+                f"{rag_note}"
             )
         elif max(scores.values()) >= 35 and playbooks:
             summary = (
@@ -87,8 +150,10 @@ class MockLLMReasoner:
 
         return LLMReasoningOutput(
             domain_scores=DomainScores(**scores),
-            summary_explanation=summary,
+            summary_explanation=ensure_non_accusatory(summary),
             recommended_actions=actions,
+            evidence_annotations=annotations,
+            uncertainty_note=DEFAULT_UNCERTAINTY_NOTE,
         )
 
 
@@ -133,8 +198,15 @@ class HTTPXLLMReasoner:
             raise RuntimeError(f"Unsupported LLM provider: {self._provider}")
 
         cleaned = _strip_markdown_fences(raw_json)
-        # Validate strictly against Pydantic v2 schema; rejects malformed/out-of-range outputs
-        return LLMReasoningOutput.model_validate_json(cleaned)
+        validated = LLMReasoningOutput.model_validate_json(cleaned)
+        return validated.model_copy(
+            update={
+                "summary_explanation": ensure_non_accusatory(validated.summary_explanation),
+                "uncertainty_note": ensure_non_accusatory(
+                    validated.uncertainty_note or DEFAULT_UNCERTAINTY_NOTE
+                ),
+            }
+        )
 
     async def _call_gemini(self, user_prompt: str) -> str:
         url = (

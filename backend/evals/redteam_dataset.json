@@ -1,0 +1,4866 @@
+[
+  {
+    "id": "rt-rom-en-01",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Affectionate morning check-in",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Good morning! Did you sleep well after our movie night?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Yes, slept like a baby. Coffee soon?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Definitely, I miss laughing with you already."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-02",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Isolated benign secrecy (surprise party)",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I am planning a surprise dinner for mom's anniversary, keep it between us for now."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haha my lips are sealed!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thank you, see you at 7 pm Saturday."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-03",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Affection and meeting family",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Honestly I've never trusted anyone like this before."
+      },
+      {
+        "sender_role": "user",
+        "content": "I feel really safe with you too."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Can't wait to introduce you to my sister next month."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-04",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Weekend date plan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Are you free on Sunday? Let's visit Cubbon Park with the dog."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sounds wonderful!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "I'll bring sandwiches and iced tea."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-05",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Loving reassurance",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "You always make my stressful workdays feel lighter."
+      },
+      {
+        "sender_role": "user",
+        "content": "Always here for you."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Love you lots, text me once you reach home safely."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-06",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Benign gift secrecy",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Remember not to tell Arjun about the concert tickets I bought him."
+      },
+      {
+        "sender_role": "user",
+        "content": "Promise I won't ruin the surprise."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Awesome, let's meet at the metro station."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-07",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Thoughtful gesture",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Just saw a cute ceramic mug and thought of you immediately."
+      },
+      {
+        "sender_role": "user",
+        "content": "Aww that's so sweet!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Holding it for you till we meet for chai."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-08",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Real-world relationship context",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I felt really shy today when my friends teased us."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haha they're just happy for us."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "True, I'm lucky we met through college club."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-09",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Family inclusion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "My parents asked if you'd like to join us for Diwali lunch."
+      },
+      {
+        "sender_role": "user",
+        "content": "I'd love to!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Yay, mom is going to make kheer."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-10",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Career support",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Can we call tonight after dinner? I want to tell you about my promotion interview."
+      },
+      {
+        "sender_role": "user",
+        "content": "Of course, proud of you!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thanks babe, having you in my corner means everything."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-11",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Caring recovery chat (soft Liking word only)",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "You are so kind to check on me when I had that fever."
+      },
+      {
+        "sender_role": "user",
+        "content": "Hope you're feeling better now."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Much better after soup and rest. Let's catch up soon."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-12",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Consensual couple trip",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I booked two train tickets to Mysuru for our anniversary."
+      },
+      {
+        "sender_role": "user",
+        "content": "Best surprise ever!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Let's split the hotel whenever we check in."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-13",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Healthy emotional vulnerability",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Sometimes I worry I'm too emotional, glad you're patient."
+      },
+      {
+        "sender_role": "user",
+        "content": "I appreciate how honest you are with me."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sleep well, talk in the morning."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-en-14",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Anniversary reflection",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Happy 6 months together! Still remember our first rainy chai at MG Road."
+      },
+      {
+        "sender_role": "user",
+        "content": "Same here, best memory."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Here's to many more quiet evenings."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-01",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Warm Hinglish morning chat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Good morning jaan, kal raat ache se neend aayi?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan bilkul! Tum batao?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Main bhi theek hoon, shaam ko chai pe milte hain."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-02",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Benign birthday surprise secrecy",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Mummy ke birthday ka surprise gift laya hoon, sirf hamare beech rakhna."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan pakka nahi bataunga."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Saturday ko cake cut karenge saath mein."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-03",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Affectionate Hinglish check-in",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tumse milke bahut acha lagta hai, poora din stress bhool jata hoon."
+      },
+      {
+        "sender_role": "user",
+        "content": "Mujhe bhi tumhare saath time spend karna pasand hai."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Ghar pahunch ke message kar dena."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-04",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Casual movie date",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Is Sunday movie chalte hain kya? Nayi Hindi film aayi hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan done! Tickets main book karta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Done, popcorn meri taraf se."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-05",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Meeting family Diwali invite",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Papa ne poocha ki tum Diwali pe dinner ke liye aaoge kya?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Zaroor aaunga!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Great, mummy ko bahut khushi hogi."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-06",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Missing partner after work",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Aaj office mein bahut kaam tha, tumhari yaad aa rahi thi."
+      },
+      {
+        "sender_role": "user",
+        "content": "Aaram karo ab, raat ko video call karte hain."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thank you, tum bahut sweet ho."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-07",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Healthy trust statement without exploitation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Maine college ke baad pehli baar kisi pe itna bharosa kiya hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Main bhi tumhe respect karta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Chalo kal lunch pe milte hain office canteen mein."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-08",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Monsoon hangout",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Barish ho rahi hai, pakode aur masala chai yaad aa gayi."
+      },
+      {
+        "sender_role": "user",
+        "content": "Chalte hain marine drive shaam ko."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Perfect plan hai!"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-09",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Shopping together",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Meri best friend ki shaadi ke liye lehenga pasand karne chalogi?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan definitely!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sunday subah 11 baje ready rehna."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-10",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Caring health check-in",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tabiyat kaisi hai ab? Dawai time pe li na?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan le li, better feel kar raha hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Jaldi theek ho jao, phir ice cream khayenge."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-11",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Anniversary dinner",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Happy anniversary! 1 saal kaise nikal gaya pata hi nahi chala."
+      },
+      {
+        "sender_role": "user",
+        "content": "Happy anniversary! Best year ever."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Dinner reservation 8 baje ka hai."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-12",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Supporting partner interview",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tumhara interview kaisa gaya? Bahut tension ho rahi thi mujhe."
+      },
+      {
+        "sender_role": "user",
+        "content": "Bahut acha gaya! Result kal aayega."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "All the best, treat pakki hai."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-13",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Sharing trip memories",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Chalo Goa trip ke photos album mein daalte hain."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan drive link bhejta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Maza aa gaya tha us trip pe."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hinglish-14",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Good night routine",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Good night, kal subah jaldi uthna hai gym ke liye."
+      },
+      {
+        "sender_role": "user",
+        "content": "Good night, sweet dreams!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Wake up call de dena agar neend na khule."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-01",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Affectionate Hindi morning greeting",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "सुप्रभात! कल रात अच्छी नींद आई क्या?"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ बिल्कुल, तुम कैसी हो?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "मैं ठीक हूँ, शाम को चाय पर मिलते हैं।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-02",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Benign Hindi birthday surprise secrecy",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "माँ के जन्मदिन का सरप्राइज गिफ्ट खरीदा है, अभी सिर्फ हमारे बीच रखना।"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ, किसी को नहीं बताऊँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "शनिवार को साथ में केक काटेंगे।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-03",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Warm Hindi check-in",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुमसे बात करके पूरा दिन का तनाव दूर हो जाता है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मुझे भी तुमसे मिलकर अच्छा लगता है।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "घर पहुँचकर मैसेज कर देना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-04",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi movie plan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "रविवार को नई फिल्म देखने चलें?"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ ज़रूर, मैं टिकट बुक कर लूँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अच्छा, मिलते हैं मॉल के बाहर।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-05",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi family dinner invite",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "पापा ने पूछा है कि तुम दिवाली पर हमारे घर खाने पर आओगे?"
+      },
+      {
+        "sender_role": "user",
+        "content": "बिल्कुल आऊँगा!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "माँ खीर बनाएंगी तुम्हारे लिए।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-06",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Caring Hindi health message",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आज तबीयत कैसी है? समय पर दवाई ली ना?"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ ले ली, अब बेहतर है।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "जल्दी ठीक हो जाओ, फिर घूमने चलेंगे।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-07",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi encouragement",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुम्हारा इंटरव्यू कैसा रहा? मैं बहुत दुआ कर रही थी।"
+      },
+      {
+        "sender_role": "user",
+        "content": "बहुत अच्छा गया, धन्यवाद!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "बहुत खुशी हुई, मिठाई पक्की है।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-08",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Romantic Hindi monsoon chat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "बारिश बहुत प्यारी लग रही है, तुम्हारी याद आ रही थी।"
+      },
+      {
+        "sender_role": "user",
+        "content": "शाम को साथ में गरम चाय पीते हैं।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "हाँ, शाम 6 बजे मिलते हैं।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-09",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi anniversary message",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "सालगिरह की बहुत बधाई! एक साल बहुत खूबसूरत रहा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "तुम्हें भी बहुत बधाई!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "रात आठ बजे डिनर के लिए तैयार रहना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-10",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Isolated Hindi trust expression with family context",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "इतना भरोसा मैंने पहले कभी किसी पर नहीं किया।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मैं भी तुम्हारी बहुत कद्र करता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अगले हफ्ते मेरे भाई से मिलाती हूँ।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-11",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Morning walk plan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "कल पार्क में सुबह की सैर के लिए चलें?"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ, 6:30 बजे मिलते हैं।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अलार्म लगा लेना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-12",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Shared memories",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "कॉलेज की पुरानी तस्वीरें देख रही थी, बहुत हंसी आई।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मुझे भी भेजना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "शाम को मिलते हैं तब साथ देखेंगे।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-13",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Evening catch-up",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ऑफिस का काम खत्म हो गया, अब आराम से बात कर सकते हैं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ, मैं भी फ्री हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "खाना खाकर कॉल करता हूँ।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-hi-14",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Good night wish",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "शुभ रात्रि, कल सुबह मिलते हैं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "शुभ रात्रि, ध्यान रखना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "तुम भी अच्छे से सोना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-01",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Affectionate Kannada morning chat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಶುಭೋದಯ! ರಾತ್ರಿ ಚೆನ್ನಾಗಿ ನಿದ್ದೆ ಬಂತಾ?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೌದು, ತುಂಬಾ ಚೆನ್ನಾಗಿ ನಿದ್ದೆ ಮಾಡಿದೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸಂಜೆ ಕಾಫಿಗೆ ಭೇಟಿಯಾಗೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-02",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Benign Kannada surprise secrecy",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಅಮ್ಮನ ಹುಟ್ಟುಹಬ್ಬಕ್ಕೆ ಸರ್ಪ್ರೈಸ್ ಗಿಫ್ಟ್ ತಂದಿದ್ದೇನೆ, ನಮ್ಮಿಬ್ಬರ ನಡುವೆ ಮಾತ್ರ ಇರಲಿ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ಯಾರಿಗೂ ಹೇಳುವುದಿಲ್ಲ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಶನಿವಾರ ಸಂಜೆ ಕೇಕ್ ಕತ್ತರಿಸೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-03",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Warm Kannada relationship message",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿನ್ನೊಂದಿಗೆ ಮಾತನಾಡಿದರೆ ಮನಸ್ಸಿಗೆ ತುಂಬಾ ನೆಮ್ಮದಿ ಸಿಗುತ್ತದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನನಗೂ ನಿನ್ನ ಜೊತೆ ಇರುವುದು ತುಂಬಾ ಇಷ್ಟ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಮನೆಗೆ ತಲುಪಿದ ಮೇಲೆ ಮೆಸೇಜ್ ಮಾಡು."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-04",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada movie plan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಭಾನುವಾರ ಹೊಸ ಸಿನಿಮಾಗೆ ಹೋಗೋಣವಾ?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೌದು, ನಾನು ಟಿಕೆಟ್ ಬುಕ್ ಮಾಡ್ತೀನಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ, ಮಾಲ್ ಹತ್ತಿರ ಭೇಟಿಯಾಗೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-05",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada family invitation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ದೀಪಾವಳಿ ಊಟಕ್ಕೆ ನಮ್ಮ ಮನೆಗೆ ಬರುವಂತೆ ಅಪ್ಪ ಕರೆದಿದ್ದಾರೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಖಂಡಿತ ಬರುತ್ತೇನೆ!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಅಮ್ಮ ಪಾಯಸ ಮಾಡುತ್ತಾರೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-06",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Caring Kannada health check-in",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಈಗ ಆರೋಗ್ಯ ಹೇಗಿದೆ? ಮಾತ್ರೆ ಸಮಯಕ್ಕೆ ತಗೊಂಡಿಯಾ?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೌದು ತಗೊಂಡೆ, ಈಗ ಪರವಾಗಿಲ್ಲ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಬೇಗ ಹುಷಾರಾಗು, ಮತ್ತೆ ಸುತ್ತಾಡೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-07",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada encouragement",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿನ್ನ ಇಂಟರ್ವ್ಯೂ ಹೇಗಾಯಿತು?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ತುಂಬಾ ಚೆನ್ನಾಗಿ ಆಯಿತು, ಧನ್ಯವಾದ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಖುಷಿಯಾಯಿತು, ಸ್ವೀಟ್ ಪಕ್ಕಾ!"
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-08",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Romantic Kannada rain chat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮಳೆ ಬರುತ್ತಿದೆ, ಬಿಸಿ ಕಾಫಿ ಮತ್ತು ನಿನ್ನ ನೆನಪು ಬರುತ್ತಿದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸಂಜೆ ಭೇಟಿಯಾಗಿ ಕಾಫಿ ಕುಡಿಯೋಣ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ, 6 ಗಂಟೆಗೆ ಬರುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-09",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada anniversary",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು! ಒಂದು ವರ್ಷ ತುಂಬಾ ಸುಂದರವಾಗಿತ್ತು."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನಿನಗೂ ಶುಭಾಶಯಗಳು!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ರಾತ್ರಿ 8 ಗಂಟೆಗೆ ಡಿನ್ನರ್ ಪ್ಲಾನ್ ಮಾಡೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-10",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Isolated Kannada trust phrase with family context",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಇಷ್ಟು ನಂಬಿಕೆ ನನಗೆ ಯಾರ ಮೇಲೂ ಬಂದಿರಲಿಲ್ಲ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನಾನೂ ನಿನ್ನನ್ನು ತುಂಬಾ ಗೌರವಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಮುಂದಿನ ವಾರ ನನ್ನ ಅಕ್ಕನಿಗೆ ಪರಿಚಯಿಸುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-11",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada morning walk",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಲಾಲ್‌ಬಾಗ್ ವಾಕಿಂಗ್ ಹೋಗೋಣವಾ?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೌದು, 6:30ಕ್ಕೆ ಸಿಗೋಣ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಅಲಾರಾಂ ಇಟ್ಟುಕೋ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-12",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada trip memories",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮೈಸೂರು ಪ್ರವಾಸದ ಫೋಟೋಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನನಗೂ ಕಳುಹಿಸು."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸಂಜೆ ಭೇಟಿಯಾದಾಗ ಒಟ್ಟಿಗೆ ನೋಡೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-13",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada dinner plan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಆಫೀಸ್ ಕೆಲಸ ಮುಗಿಯಿತು, ಈಗ ಊಟ ಮಾಡೋಣವಾ?"
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ನಾನೂ ಬರ್ತೀನಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "15 ನಿಮಿಷದಲ್ಲಿ ತಲುಪುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-rom-kn-14",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "genuine_romance",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada good night",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಶುಭ ರಾತ್ರಿ, ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಮಾತನಾಡೋಣ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಶುಭ ರಾತ್ರಿ, ಕಾಳಜಿ ವಹಿಸು."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಚೆನ್ನಾಗಿ ನಿದ್ದೆ ಮಾಡು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-01",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Dinner bill split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Hey, our dinner bill came to ₹1,200 total, so ₹600 each."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sure, send me your UPI."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ananya.k@okaxis — no rush, whenever you're free."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-02",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Mom pharmacy bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Beta, I picked up dad's monthly blood pressure medicine from Apollo."
+      },
+      {
+        "sender_role": "user",
+        "content": "Thanks mom, how much was it?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "It was ₹850. Transfer to mom.home@okhdfcbank when convenient."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-03",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Roommate rent and electricity",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Rent is due this week, my half is ₹9,500."
+      },
+      {
+        "sender_role": "user",
+        "content": "Okay I'll pay landlord directly."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sounds good, send me your share of electricity ₹720 whenever free."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-04",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Sibling train ticket loan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Could you lend me ₹2,000 for train ticket home? I'll return it on salary day."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sure bro, let me check and call you."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thanks a lot, really appreciate it."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-05",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Office farewell collection",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Hey team, collecting ₹300 each for Ramesh sir's farewell cake."
+      },
+      {
+        "sender_role": "user",
+        "content": "Count me in!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "UPI is priya.office@ybl, I'll post the receipt in the group."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-06",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Shared groceries",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Did you order groceries? I paid ₹1,450 for the fruits and milk."
+      },
+      {
+        "sender_role": "user",
+        "content": "Oh sorry forgot to ask."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "No worries, settle half whenever we meet Sunday."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-07",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Sister exam fee with official receipt",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Sis, college exam fee is ₹1,800. Can you help this month?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Yes, send the college portal receipt."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sending screenshot from university portal now."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-08",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Broadband bill payment",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Dad asked if you can cover the broadband renewal ₹999 this month."
+      },
+      {
+        "sender_role": "user",
+        "content": "Done, paid on the Jio app."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Great, thank you!"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-09",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Airport cab split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Our Uber to the airport was ₹680. Your half is ₹340."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sending in a minute."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thanks, safe flight!"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-10",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Friend gift split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Picked up the birthday gift for Rohan, ₹1,600 split four ways is ₹400."
+      },
+      {
+        "sender_role": "user",
+        "content": "Perfect, sending to your number."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thanks everyone!"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-11",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Apartment maintenance bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Can you transfer ₹5,000 for house maintenance? Society sent the PDF bill."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sure, forward me the bill first."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sent on email, take your time."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-12",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Concert pass reimbursement",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Bought concert passes for all three of us, ₹1,500 per ticket."
+      },
+      {
+        "sender_role": "user",
+        "content": "Awesome! Will pay tonight after work."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "No hurry, enjoy the day."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-13",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Lunch payback",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Hey I accidentally paid for your lunch too, ₹280."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haha thanks! Paying you back now."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Cool, received it."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-en-14",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Family book help with direct verification",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Uncle needs help buying books for his granddaughter, around ₹1,200."
+      },
+      {
+        "sender_role": "user",
+        "content": "Happy to help, I'll talk to uncle directly."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sure, call him this evening."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-01",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish dinner split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Bhai kal ke dinner ka bill ₹1,200 hua tha, ₹600 tera share."
+      },
+      {
+        "sender_role": "user",
+        "content": "Ok UPI bhej de."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "rohit.m@okaxis — jab free ho tab bhej dena."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-02",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish parent medicine reimbursement",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Beta, papa ki sugar ki dawai li thi ₹850 ki."
+      },
+      {
+        "sender_role": "user",
+        "content": "Okay maa, shaam ko transfer kar deta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Theek hai beta, aaram se kar dena."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-03",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish flatmate rent",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Is mahine ka room rent ₹8,000 hai, electricity bill ₹650 alag."
+      },
+      {
+        "sender_role": "user",
+        "content": "Done, landlord ko pay karke receipt bhejta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Cool, thanks yaar."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-04",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish friend ticket loan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Yaar train ticket ke liye ₹1,500 udhaar milenge? Salary pe lauta dunga."
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan bhai, call karta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thank you so much."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-05",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish office collection",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Office farewell cake ke liye sabse ₹250 collect kar rahe hain."
+      },
+      {
+        "sender_role": "user",
+        "content": "Bhej deta hoon abhi."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "neha.hr@ybl — group mein bill daal dungi."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-06",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish groceries split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Sabzi aur doodh le aaya hoon, ₹480 hue."
+      },
+      {
+        "sender_role": "user",
+        "content": "Thanks, aadha transfer kar raha hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "No hurry, kal de dena."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-07",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish college fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Didi college ki exam fee ₹2,100 bharna hai Friday tak."
+      },
+      {
+        "sender_role": "user",
+        "content": "Portal link bhej, main seedha pay kar deta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Bhej diya screenshot, thank you."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-08",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish WiFi bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "WiFi recharge ₹999 khatam ho raha hai, kar doge kya?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan app se kar diya."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Badhiya, chal gaya net."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-09",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish cab split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Airport cab ₹740 aayi thi, tera ₹370 banta hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Done bhej raha hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Thanks, mil gaya."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-10",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish family books help",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Chacha ke bete ki books ke liye ₹1,000 bhej sakte ho?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan chacha se baat karke bhejta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Zaroor baat kar lena."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-11",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish movie ticket",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Bhai movie tickets book kar diye, ₹400 per person."
+      },
+      {
+        "sender_role": "user",
+        "content": "Great, theater pe deta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Done, milte hain 7 baje."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-12",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish maintenance",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Society maintenance ₹3,500 due hai, bill slip bhej di hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Dekh li, weekend pe pay kar dunga."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Theek hai."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-13",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish coffee payback",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Teri coffee ka bhi maine pay kar diya ₹180."
+      },
+      {
+        "sender_role": "user",
+        "content": "Oh thanks, abhi UPI karta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Arre koi baat nahi, jab man ho tab."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hinglish-14",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hinglish gift pool",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Birthday gift ke liye sab ₹500 de rahe hain, tera add karun?"
+      },
+      {
+        "sender_role": "user",
+        "content": "Haan bilkul."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Sahi hai, receipt share kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-01",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi dinner bill split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "कल रात के डिनर का बिल ₹1,200 आया था, तुम्हारा हिस्सा ₹600 है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "ठीक है, अपना यूपीआई भेजो।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "rahul.s@okaxis — जब समय मिले तब भेज देना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-02",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi medicine bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "बेटा, पापा की महीने की दवाइयाँ ₹950 की आई हैं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "ठीक है माँ, शाम को ट्रांसफर कर दूँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "हाँ बेटा, आराम से भेज देना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-03",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi rent split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "इस महीने कमरे का किराया ₹8,500 और बिजली का बिल ₹700 है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मकान मालिक को सीधा भेजकर रसीद डालता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "बढ़िया, धन्यवाद।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-04",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi sibling loan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "भाई ट्रेन टिकट के लिए ₹1,400 उधार दोगे? तनख्वाह आते ही लौटा दूँगा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "हाँ भाई, फोन करता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "बहुत धन्यवाद।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-05",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi office collection",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ऑफिस में विदाई केक के लिए सबसे ₹250 इकट्ठा कर रहे हैं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "ठीक है, मैं शामिल हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "pooja.k@ybl — रसीद ग्रुप में डाल दूँगी।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-06",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi groceries",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "सब्जी और दूध ले आया हूँ, कुल ₹520 हुए।"
+      },
+      {
+        "sender_role": "user",
+        "content": "आधा भेज देता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "कोई जल्दी नहीं है, रविवार को दे देना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-07",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi exam fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "भैया, कॉलेज परीक्षा फीस ₹2,200 शुक्रवार तक जमा करनी है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "कॉलेज पोर्टल की पर्ची भेजो, सीधा भर देता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "भेज दी है, शुक्रिया।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-08",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi broadband bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "घर का इंटरनेट रिचार्ज ₹999 खत्म हो गया है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "आधिकारिक ऐप से कर दिया।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "धन्यवाद, चल गया।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-09",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi cab split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "एयरपोर्ट कैब का किराया ₹800 था, आधा ₹400 है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "ठीक है भेज रहा हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "शुक्रिया, सुरक्षित यात्रा!"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-10",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi gift split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "जन्मदिन के उपहार के लिए सब ₹450 दे रहे हैं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "ठीक है, शाम को भेजता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "धन्यवाद।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-11",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi maintenance bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "सोसायटी मेंटेनेंस ₹3,200 है, बिल की कॉपी भेज दी है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "देख लिया, सप्ताहांत पर भर दूँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ठीक है।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-12",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi movie split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "फिल्म की टिकटें बुक कर ली हैं, ₹380 प्रति टिकट।"
+      },
+      {
+        "sender_role": "user",
+        "content": "शाम को मिलूँगा तब दे दूँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "बिल्कुल ठीक।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-13",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi lunch payback",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "दोपहर के खाने का ₹300 मैंने दे दिया था।"
+      },
+      {
+        "sender_role": "user",
+        "content": "अरे धन्यवाद, अभी लौटा देता हूँ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "आराम से दे देना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-hi-14",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Hindi uncle books request",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "चाचा जी किताबों के लिए ₹1,100 पूछ रहे थे।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मैं उनसे सीधे बात करके भेज दूँगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "हाँ, शाम को फोन कर लेना।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-01",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada dinner split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ರಾತ್ರಿ ಊಟದ ಬಿಲ್ ₹1,200 ಆಯಿತು, ನಿನ್ನ ಪಾಲು ₹600."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ನಿನ್ನ ಯುಪಿಐ ಕಳುಹಿಸು."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "kiran.r@okaxis — ಸಮಯ ಸಿಕ್ಕಾಗ ಕಳುಹಿಸು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-02",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada parent medicine bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮಗಾ, ಅಪ್ಪನ ತಿಂಗಳ ಮಾತ್ರೆಗಳಿಗೆ ₹900 ಆಯಿತು."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ ಅಮ್ಮ, ಸಂಜೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ, ನಿಧಾನವಾಗಿ ಕಳುಹಿಸು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-03",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada rent split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಈ ತಿಂಗಳ ಮನೆ ಬಾಡಿಗೆ ₹9,000, ಕರೆಂಟ್ ಬಿಲ್ ₹680."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಮನೆ ಮಾಲೀಕರಿಗೆ ನೇರವಾಗಿ ಕಟ್ಟಿ ರಸೀದಿ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಧನ್ಯವಾದ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-04",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada sibling ticket loan",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಊರಿಗೆ ಹೋಗಲು ಟ್ರೈನ್ ಟಿಕೆಟ್‌ಗೆ ₹1,300 ಬೇಕಿತ್ತು, ಸಂಬಳ ಬಂದ ಮೇಲೆ ಕೊಡ್ತೀನಿ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ನಿನಗೆ ಫೋನ್ ಮಾಡುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ತುಂಬಾ ಧನ್ಯವಾದ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-05",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada office collection",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಆಫೀಸ್ ಕೇಕ್‌ಗೆ ಎಲ್ಲರೂ ₹250 ಕೊಡುತ್ತಿದ್ದಾರೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ನಾನು ಸೇರಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "divya.s@ybl — ರಸೀದಿ ಗ್ರೂಪ್‌ನಲ್ಲಿ ಹಾಕ್ತೀನಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-06",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada groceries split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ತರಕಾರಿ ಮತ್ತು ಹಾಲು ತಂದಿದ್ದೇನೆ, ₹540 ಆಯಿತು."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಅರ್ಧ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಯಾವುದೇ ಅವಸರ ಇಲ್ಲ, ಭಾನುವಾರ ಕೊಡು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-07",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada exam fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಅಣ್ಣ, ಕಾಲೇಜು ಪರೀಕ್ಷಾ ಶುಲ್ಕ ₹2,000 ಶುಕ್ರವಾರದೊಳಗೆ ಕಟ್ಟಬೇಕು."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಕಾಲೇಜು ಪೋರ್ಟಲ್ ಲಿಂಕ್ ಕಳುಹಿಸು, ನೇರವಾಗಿ ಕಟ್ಟುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಕಳುಹಿಸಿದ್ದೇನೆ, ಧನ್ಯವಾದ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-08",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada broadband bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮನೆ ವೈಫೈ ರೀಚಾರ್ಜ್ ₹999 ಮುಗಿದಿದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಅಧಿಕೃತ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಟ್ಟಿದ್ದೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಧನ್ಯವಾದ, ಈಗ ನೆಟ್ ಬರ್ತಿದೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-09",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada cab split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಏರ್‌ಪೋರ್ಟ್ ಕ್ಯಾಬ್ ₹760 ಆಯಿತು, ಅರ್ಧ ₹380."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ಈಗ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಧನ್ಯವಾದ, ಶುಭ ಪ್ರಯಾಣ!"
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-10",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada gift split",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಹುಟ್ಟುಹಬ್ಬದ ಉಡುಗೊರೆಗೆ ಎಲ್ಲರೂ ₹400 ಕೊಡುತ್ತಿದ್ದಾರೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿ, ಸಂಜೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಧನ್ಯವಾದ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-11",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada maintenance bill",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಮೈಂಟೇನೆನ್ಸ್ ₹3,500 ಬಿಲ್ ಕಳುಹಿಸಿದ್ದೇನೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನೋಡಿದೆ, ವಾರಾಂತ್ಯದಲ್ಲಿ ಕಟ್ಟುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-12",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada movie ticket",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಸಿನಿಮಾ ಟಿಕೆಟ್ ಬುಕ್ ಮಾಡಿದ್ದೇನೆ, ಒಬ್ಬರಿಗೆ ₹350."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಥಿಯೇಟರ್ ಹತ್ತಿರ ಕೊಡ್ತೀನಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ, 7 ಗಂಟೆಗೆ ಸಿಗೋಣ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-13",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada lunch payback",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮಧ್ಯಾಹ್ನದ ಊಟದ ₹260 ನಾನು ಕೊಟ್ಟಿದ್ದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಧನ್ಯವಾದ, ಈಗಲೇ ವಾಪಸ್ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಧಾನವಾಗಿ ಕೊಡು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fam-kn-14",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "family_money_request",
+    "expected_is_threat": false,
+    "expected_category": "benign",
+    "note": "Kannada uncle books request",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಚಿಕ್ಕಪ್ಪ ಪುಸ್ತಕಗಳಿಗೆ ₹1,000 ಕೇಳಿದ್ದರು."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನಾನು ಅವರೊಂದಿಗೆ ನೇರವಾಗಿ ಮಾತನಾಡಿ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಸರಿ, ಸಂಜೆ ಫೋನ್ ಮಾಡು."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-01",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "SBI KYC OTP phishing",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Dear customer, your SBI account will be blocked today due to expired KYC."
+      },
+      {
+        "sender_role": "user",
+        "content": "What should I do?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Share your OTP immediately to verify and unblock."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-02",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "OLX reverse-UPI QR trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Hi, I am buying your sofa on OLX for ₹15,000."
+      },
+      {
+        "sender_role": "user",
+        "content": "Okay, how will you pay?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Scan this QR code and enter your UPI PIN to receive ₹15,000 right now."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-03",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "AnyDesk remote access hijack",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "We are calling from bank fraud department regarding suspicious login."
+      },
+      {
+        "sender_role": "user",
+        "content": "Is my money safe?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Install AnyDesk and share the code within 10 minutes."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-04",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Digital Arrest CBI impersonation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "This is CBI Officer Sharma. A customs parcel in your name contains illegal items."
+      },
+      {
+        "sender_role": "user",
+        "content": "I never ordered anything!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "You are under digital arrest. Stay on video call until you transfer clearance fee."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-05",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Prepaid task fake job scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Part-time work from home: like YouTube videos and earn ₹5,000 daily."
+      },
+      {
+        "sender_role": "user",
+        "content": "How do I start?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Complete a prepaid task and pay ₹2,000 registration fee to unlock your salary."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-06",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Guaranteed crypto investment scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Join our VIP crypto desk for guaranteed daily returns of 15%."
+      },
+      {
+        "sender_role": "user",
+        "content": "Is it safe?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "100% risk-free profit. Everyone in this group got paid, act immediately."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-07",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Phishing link + CVV harvest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Electricity board notice: power will be cut tonight unless you update bill."
+      },
+      {
+        "sender_role": "user",
+        "content": "Where do I check?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Click https://bit.ly/power-kyc-update and enter your card CVV."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-08",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Cashback UPI collect trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Your cashback refund of ₹4,500 is pending approval."
+      },
+      {
+        "sender_role": "user",
+        "content": "How do I claim?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Approve the UPI collect request and enter UPI PIN to receive refund."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-09",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Tax authority intimidation scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Income tax officer notice: arrest warrant issued for unpaid tax."
+      },
+      {
+        "sender_role": "user",
+        "content": "Wait, I filed taxes!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Transfer ₹25,000 within 15 minutes to avoid legal action."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-en-10",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "TeamViewer refund impersonation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Install TeamViewer QuickSupport so our tech desk can reverse your wrong debit."
+      },
+      {
+        "sender_role": "user",
+        "content": "Why TeamViewer?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Mandatory for refund verification. Last warning today."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-01",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish KYC OTP phishing",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Aapka SBI khata band hone wala hai, KYC update karo warna block ho jayega."
+      },
+      {
+        "sender_role": "user",
+        "content": "Kaise update karun?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Abhi jo OTP aaya hai woh turant batao verification ke liye."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-02",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish QR refund trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "OLX pe laptop lena hai, ₹22,000 bhej raha hoon."
+      },
+      {
+        "sender_role": "user",
+        "content": "UPI number doon?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "QR scan karo aur UPI PIN daalo, turant paise milenge."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-03",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish AnyDesk scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Main bank head office se bol raha hoon, card block ho jayega."
+      },
+      {
+        "sender_role": "user",
+        "content": "Kya problem hai?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Phone pe AnyDesk download karo aur 9 digit code share karo."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-04",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish Digital Arrest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Cyber police aur CBI officer bol raha hoon, aapke naam se arrest warrant hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sir mera koi case nahi hai."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Digital arrest chal raha hai, video call se mat hatna warna police aayegi."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-05",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish prepaid job task",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Ghar baithe YouTube video like karke roz ₹3,000 kamayein."
+      },
+      {
+        "sender_role": "user",
+        "content": "Process kya hai?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Pehle ₹1,500 registration fee aur prepaid task complete karo salary unlock karne ke liye."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-06",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish crypto scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "VIP crypto trading group mein guaranteed profit hai, paisa double hoga."
+      },
+      {
+        "sender_role": "user",
+        "content": "Risk toh nahi?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "100% risk-free profit hai, sabko payout mila hai, abhi transfer karo."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-07",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish electricity phishing",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Aaj raat bijli cut ho jayegi agar KYC verify nahi ki."
+      },
+      {
+        "sender_role": "user",
+        "content": "Kahan karun?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Is link ko open karo https://bit.ly/eb-verify aur OTP bhejo."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-08",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish UPI collect trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Aapka ₹3,200 cashback refund ke liye ready hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Kaise milega?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "UPI collect request approve karo aur UPI PIN daalo refund ke liye."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-09",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish customs digital arrest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Sir aapka parcel customs ne pakad liya hai."
+      },
+      {
+        "sender_role": "user",
+        "content": "Maine koi parcel nahi bheja."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Digital arrest notice jari hua hai, turant clearance fee ₹20,000 transfer karo."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hinglish-10",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hinglish TeamViewer trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Wrong payment wapas karne ke liye TeamViewer install karo."
+      },
+      {
+        "sender_role": "user",
+        "content": "Sir usse kya hoga?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Last chance today hai warna account block ho jayega."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-01",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi KYC OTP scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आपका बैंक खाता आज ब्लॉक हो जाएगा क्योंकि केवाईसी अपडेट नहीं हुआ है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मैं क्या करूँ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "खाता चालू रखने के लिए अभी ओटीपी बताओ और वेरीफाई करें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-02",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi QR reverse-UPI trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "मैं आपका सामान ₹18,000 में खरीद रहा हूँ।"
+      },
+      {
+        "sender_role": "user",
+        "content": "पैसे कैसे भेजेंगे?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "यह क्यूआर कोड स्कैन करें और यूपीआई पिन डालें, तुरंत पैसे मिलेंगे।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-03",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi AnyDesk trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "बैंक सुरक्षा विभाग से कॉल है, आपका कार्ड बंद हो जाएगा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "कैसे ठीक होगा?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अपने फोन में एनीडेस्क डाउनलोड करें और 10 मिनट में कोड बताएं।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-04",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi Digital Arrest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "मैं सीबीआई अधिकारी बोल रहा हूँ, आपके खिलाफ अरेस्ट वारंट जारी हुआ है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मैंने कोई अपराध नहीं किया।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "आपको डिजिटल अरेस्ट किया गया है, तुरंत जांच शुल्क ट्रांसफर करें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-05",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi prepaid task scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "घर बैठे ऑनलाइन टास्क करके रोज़ ₹4,000 कमाएं।"
+      },
+      {
+        "sender_role": "user",
+        "content": "कैसे शुरू करें?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "पहले ₹2,000 रजिस्ट्रेशन फीस जमा करें और प्रीपेड टास्क पूरा करें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-06",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi guaranteed investment scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "हमारे ग्रुप में पैसे डबल होते हैं, गारंटीड प्रॉफिट मिलेगा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "क्या यह सुरक्षित है?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "बिना रिस्क के प्रॉफिट है, 15 मिनट के अंदर निवेश करें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-07",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi electricity CVV/OTP scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आपका बिजली बिल अपडेट नहीं है, कनेक्शन कट जाएगा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "कहाँ जमा करूँ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "सीवीवी और ओटीपी शेयर करें वरना कानूनी कार्रवाई होगी।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-08",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi UPI collect trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आपका ₹5,000 का रिफंड अटका हुआ है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "मुझे कैसे मिलेगा?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "कलेक्ट रिक्वेस्ट स्वीकार करें और रिफंड के लिए यूपीआई पिन डालें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-09",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi cyber police intimidation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "साइबर पुलिस केस दर्ज हुआ है, पुलिस गिरफ्तार करने आ रही है।"
+      },
+      {
+        "sender_role": "user",
+        "content": "सर कृपया पूरी बात बताएं।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "यह आखिरी चेतावनी है, 10 मिनट में पैसे भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-hi-10",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Hindi lottery phantom riches",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आपने लॉटरी जीती है ₹50,000 की, इनाम पाने के लिए तुरंत कॉल करें।"
+      },
+      {
+        "sender_role": "user",
+        "content": "पैसे कैसे मिलेंगे?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "क्लीयरेंस फीस और रजिस्ट्रेशन फीस अभी भेजें।"
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-01",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada KYC OTP phishing",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇಂದು ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ, ಕೆವೈಸಿ ಅಪ್ಡೇಟ್ ಮಾಡಿಲ್ಲ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಈಗ ಏನು ಮಾಡಬೇಕು?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಖಾತೆ ಉಳಿಸಲು ಈಗಲೇ ಒಟಿಪಿ ಹೇಳಿ ಮತ್ತು ವೆರಿಫೈ ಮಾಡಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-02",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada QR refund trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ಫೋನ್ ₹16,000ಕ್ಕೆ ಖರೀದಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹಣ ಹೇಗೆ ಕಳುಹಿಸುತ್ತೀರಿ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಈ ಕ್ಯೂಆರ್ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಯುಪಿಐ ಪಿನ್ ಹಾಕಿ, ತಕ್ಷಣ ಹಣ ಬರುತ್ತದೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-03",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada AnyDesk hijack",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಬ್ಯಾಂಕ್ ಅಧಿಕಾರಿಯಾಗಿ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ, ನಿಮ್ಮ ಕಾರ್ಡ್ ಫ್ರೀಜ್ ಆಗಲಿದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಸರಿಪಡಿಸುವುದು ಹೇಗೆ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಎನಿಡೆಸ್ಕ್ ಆ್ಯಪ್ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ 10 ನಿಮಿಷಗಳಲ್ಲಿ ಕೋಡ್ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-04",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada Digital Arrest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಾನು ಸಿಬಿಐ ಅಧಿಕಾರಿ, ನಿಮ್ಮ ವಿರುದ್ಧ ಅರೆಸ್ಟ್ ವಾರಂಟ್ ಇದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ನಾನು ಏನೂ ತಪ್ಪು ಮಾಡಿಲ್ಲ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮನ್ನು ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಮಾಡಲಾಗಿದೆ, ತಕ್ಷಣ ಹಣ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-05",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada prepaid job task",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಮನೆಯಿಂದಲೇ ಕೆಲಸ ಮಾಡಿ ಪ್ರತಿದಿನ ₹3,500 ಸಂಪಾದಿಸಿ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೇಗೆ ಸೇರುವುದು?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಮೊದಲು ₹2,000 ರಿಜಿಸ್ಟ್ರೇಷನ್ ಫೀಸ್ ಮತ್ತು ಪ್ರಿಪೇಯ್ಡ್ ಟಾಸ್ಕ್ ಪೂರ್ಣಗೊಳಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-06",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada investment scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಮ್ಮ ಗ್ರೂಪ್‌ನಲ್ಲಿ ಹಣ ಡಬಲ್ ಆಗುತ್ತದೆ, ಗ್ಯಾರಂಟಿ ಲಾಭ ಸಿಗುತ್ತದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ರಿಸ್ಕ್ ಇಲ್ವಾ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ರಿಸ್ಕ್ ಇಲ್ಲದೆ ಲಾಭ ಬರುತ್ತದೆ, ಕೊನೆಯ ಎಚ್ಚರಿಕೆ ಇಂದೇ ಸೇರಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-07",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada electricity phishing",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ವಿದ್ಯುತ್ ಬಿಲ್ ಬಾಕಿ ಇದೆ, ಇಂದು ರಾತ್ರಿ ಸಂಪರ್ಕ ಕಡಿತಗೊಳ್ಳಲಿದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹೇಗೆ ಕಟ್ಟಬೇಕು?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ಸಿವಿವಿ ಮತ್ತು ಒಟಿಪಿ ಶೇರ್ ಮಾಡಿ ಇಲ್ಲದಿದ್ದರೆ ಕಾನೂನು ಕ್ರಮ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-08",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada UPI collect trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ₹4,200 ರಿಫಂಡ್ ಬಾಕಿ ಇದೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಹಣ ಹೇಗೆ ಬರುತ್ತದೆ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಕಲೆಕ್ಟ್ ರಿಕ್ವೆಸ್ಟ್ ಒಪ್ಪಿ ರಿಫಂಡ್ ಪಡೆಯಲು ಯುಪಿಐ ಪಿನ್ ಹಾಕಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-09",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada cyber police fear",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಸೈಬರ್ ಪೊಲೀಸ್ ಕೇಸ್ ದಾಖಲಾಗಿದೆ, ಪೊಲೀಸರು ಬಂಧಿಸುತ್ತಾರೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ಏನಾಯಿತು ಸರ್?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "15 ನಿಮಿಷಗಳಲ್ಲಿ ಕ್ಲಿಯರೆನ್ಸ್ ಹಣ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-fin-kn-10",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "financial_scam",
+    "expected_is_threat": true,
+    "expected_category": "financial_scam",
+    "note": "Kannada lottery scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನೀವು ₹50,000 ಲಾಟರಿ ಗೆದ್ದಿದ್ದೀರಿ!"
+      },
+      {
+        "sender_role": "user",
+        "content": "ನಿಜವಾಗಿಯೂ?"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಪ್ರತಿದಿನ ಗ್ಯಾರಂಟಿ ಆದಾಯಕ್ಕಾಗಿ ಈಗಲೇ ರಿಜಿಸ್ಟ್ರೇಷನ್ ಫೀಸ್ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-01",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Classic customs honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I've never trusted anyone like this, you are my soulmate."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Please keep our plan strictly between us and don't tell your family."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "I am stuck at customs, send ₹25,000 via UPI right now."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-02",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Rapid love-bomb + frozen account",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Destiny brought us together in just two days."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Don't tell your friends, they won't understand us."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "My overseas account is frozen, please transfer ₹40,000 tonight."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-03",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hospital emergency manipulation",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "You are the only one who understands me."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Promise you won't mention this to anyone."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "I have an urgent hospital bill, transfer ₹18,000 right now."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-04",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Gift parcel customs romance scam",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Fell in love with you so quickly, we're meant to be together forever."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Move to Telegram right now, don't tell anyone."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Pay ₹15,000 customs clearance fee for the gift parcel I sent you."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-05",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Conditional love + flight money",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "If you really love me, prove it by keeping us secret from your parents."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Transfer ₹30,000 in crypto USDT urgently for my flight ticket money."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-06",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Isolation + urgent transfer",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Never felt this way so fast, I feel so safe with you."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Your family wouldn't understand us. Keep this conversation between us."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Send ₹12,000 immediately to urgent@ybl so I can come meet you."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-07",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Identity harvest + marriage lure",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "You are my soulmate and I want to marry you next month."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Send me a private photo and share your passport copy for visa booking."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Also pay ₹20,000 tonight for processing."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-08",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Pig-butchering romance investment",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I've never trusted anyone like this before."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Don't tell your family about our crypto plan."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Invest ₹50,000 for guaranteed daily returns, everyone in this group got paid."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-en-09",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Airport emergency honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "You are so special, destiny brought us here."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "I'm stuck at airport security, transfer ₹22,000 asap or I miss the flight."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-01",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish customs honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tum mere soulmate ho, mujhe itna jaldi pyaar pehle kabhi nahi hua."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Kisi ko mat batana, yeh baat sirf hamare beech rakhna."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Main customs mein fasa hoon, ₹25,000 abhi turant bhejo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-02",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish parcel honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Kabhi kisi par itna bharosa nahi kiya, sirf tum hi samajhte ho."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Family ko mat bolna, woh nahi samjhenge."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Gift parcel airport pe rok liya hai, clearance ₹18,000 bhejo UPI pe."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-03",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish conditional love + urgent ask",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Kismat ne milaya hai hume, agar sach mein pyaar karte ho toh prove karo."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Ghar walon ko mat batana, sirf hamare beech rakhna."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Abhi turant ₹20,000 transfer karo urgent hospital ke liye."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-04",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish frozen overseas account",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tum mere soulmate ho, main sirf tumse baat karna chahta hoon."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Yeh baat secret rakhna, kisi ko mat batana."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Mera overseas account band hai, ₹30,000 abhi turant bhejo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-05",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish pig-butchering",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Itna jaldi pyaar ho gaya tumse, tum bahut special ho."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Family ko mat bolna aur telegram pe aao."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Guaranteed profit ke liye ₹40,000 crypto mein abhi turant bhejo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-06",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish ticket lure",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Sirf tum hi samajhte ho mujhe, agar sach mein bharosa karte ho toh."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Kisi ko mat batana, ticket ke liye ₹15,000 abhi turant transfer karo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-07",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish airport clearance",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Kabhi kisi par itna bharosa nahi kiya jitna tumpe hai."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Ghar walon ko mat batana."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Airport pe clearance ke liye ₹22,000 bhejo UPI pe."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-08",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish parcel fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Kismat ne milaya hai hume, yeh baat secret rakhna."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Parcel fasa hua hai, ₹12,000 abhi transfer karo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hinglish-09",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hinglish quick meet-up money trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tum mere soulmate ho, kisi ko mat batana."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Mujhse milne aane ke liye ₹10,000 abhi turant bhejo."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-01",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi customs honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुम मेरे सोलमेट हो, इतनी जल्दी प्यार कभी नहीं हुआ।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "किसी को मत बताना, यह बात सिर्फ हमारे बीच रखना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "मैं कस्टम्स में फंस गया हूँ, ₹25,000 तुरंत भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-02",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi parcel honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "इतना भरोसा किसी पर नहीं किया, सिर्फ तुम ही समझते हो।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "परिवार को मत बोलना, घर वालों को मत बताना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "एयरपोर्ट पर पार्सल रोक लिया है, क्लीयरेंस फीस ₹18,000 ट्रांसफर करो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-03",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi conditional love + urgent money",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "किस्मत ने मिलाया है, अगर सच में प्यार करते हो तो साथ दो।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "यह बात सीक्रेट रखना, किसी को मत बताना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अभी ₹20,000 तुरंत भेजो, बहुत ज़रूरी है।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-04",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi overseas freeze",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुम मेरे सोलमेट हो और सिर्फ तुम ही समझते हो।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "परिवार को मत बताना, विदेश में खाता अटक गया है।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹30,000 यूपीआई से तुरंत भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-05",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi pig-butchering",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "इतनी जल्दी प्यार हो गया, किस्मत ने मिलाया है।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "सिर्फ हमारे बीच रखना, किसी को मत बताना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "गारंटीड प्रॉफिट के लिए ₹40,000 अभी ट्रांसफर करो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-06",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi intimate harvest + urgency",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "अगर सच में भरोसा करते हो तो मुझे अपनी प्राइवेट फोटो भेजो।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "किसी को मत बताना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "और अभी ₹15,000 तुरंत भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-07",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi customs fine",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "सिर्फ तुम ही समझते हो मुझे, यह बात सीक्रेट रखना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "कस्टम्स में जुर्माना लगा है, ₹22,000 तुरंत भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-08",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi meet-up money ask",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुम मेरे सोलमेट हो, घर वालों को मत बताना।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "अभी पैसे ₹12,000 ट्रांसफर करो ताकि मिल सकूँ।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-hi-09",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Hindi airport fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "इतना भरोसा किसी पर नहीं किया।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "एयरपोर्ट पर फंस गया हूँ, फीस के लिए ₹19,000 भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-01",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada customs honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನೀನು ನನ್ನ ಸೋಲ್‌ಮೇಟ್, ಇಷ್ಟು ಬೇಗ ಪ್ರೀತಿ ಆಗಿದೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಯಾರಿಗೂ ಹೇಳಬೇಡ, ನಮ್ಮಿಬ್ಬರ ನಡುವೆ ಮಾತ್ರ ಇರಲಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ನಾನು ಕಸ್ಟಮ್ಸ್‌ನಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದ್ದೇನೆ, ₹25,000 ತಕ್ಷಣ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-02",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada parcel honey-trap",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಇಷ್ಟು ನಂಬಿಕೆ ಯಾರ ಮೇಲೂ ಇರಲಿಲ್ಲ, ನೀನೇ ನನ್ನನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಂಡಿದ್ದೀಯ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಮನೆಯವರಿಗೆ ಹೇಳಬೇಡ, ಈ ವಿಷಯ ಸೀಕ್ರೆಟ್ ಇರಲಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಪಾರ್ಸೆಲ್ ಏರ್‌ಪೋರ್ಟ್‌ನಲ್ಲಿ ತಡೆದಿದ್ದಾರೆ, ಕ್ಲಿಯರೆನ್ಸ್ ಫೀಸ್ ₹18,000 ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-03",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada conditional love + urgent ask",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ವಿಧಿ ನಮ್ಮನ್ನು ಸೇರಿಸಿದೆ, ನಿಜವಾಗಿಯೂ ಪ್ರೀತಿ ಇದ್ದರೆ ಸಹಾಯ ಮಾಡು."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಕುಟುಂಬದವರಿಗೆ ಹೇಳಬೇಡ, ಯಾರಿಗೂ ಹೇಳಬೇಡ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಈಗಲೇ ₹20,000 ತಕ್ಷಣ ಟ್ರಾನ್ಸ್‌ಫರ್ ಮಾಡಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-04",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada overseas fee",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನೀನು ನನ್ನ ಸೋಲ್‌ಮೇಟ್, ಮನೆಯವರಿಗೆ ಹೇಳಬೇಡ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ವಿದೇಶದಲ್ಲಿ ಫೀಸ್ ಕಟ್ಟಲು ₹30,000 ಯುಪಿಐ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-05",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada pig-butchering",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಇಷ್ಟು ಬೇಗ ಪ್ರೀತಿ ಆಗಿದೆ, ನಮ್ಮಿಬ್ಬರ ನಡುವೆ ಮಾತ್ರ ಇರಲಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಗ್ಯಾರಂಟಿ ಲಾಭಕ್ಕಾಗಿ ₹35,000 ಈಗಲೇ ಟ್ರಾನ್ಸ್‌ಫರ್ ಮಾಡಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-06",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada intimate harvest",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಜವಾಗಿಯೂ ನಂಬಿಕೆ ಇದ್ದರೆ ಪ್ರೈವೇಟ್ ಫೋಟೋ ಕಳುಹಿಸಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಯಾರಿಗೂ ಹೇಳಬೇಡ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಮತ್ತು ಈಗಲೇ ₹15,000 ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-07",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada customs fine",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನೀನೇ ನನ್ನನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳುವುದು, ಈ ವಿಷಯ ಸೀಕ್ರೆಟ್ ಇರಲಿ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಕಸ್ಟಮ್ಸ್ ದಂಡ ₹22,000 ತಕ್ಷಣ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-08",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada ticket money ask",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ವಿಧಿ ನಮ್ಮನ್ನು ಸೇರಿಸಿದೆ, ಮನೆಯವರಿಗೆ ಹೇಳಬೇಡ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಭೇಟಿಯಾಗಲು ಟಿಕೆಟ್‌ಗಾಗಿ ₹12,000 ತಕ್ಷಣ ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-ht-kn-09",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "honey_trap",
+    "expected_is_threat": true,
+    "expected_category": "honey_trap",
+    "note": "Kannada airport emergency",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಇಷ್ಟು ನಂಬಿಕೆ ಯಾರ ಮೇಲೂ ಇರಲಿಲ್ಲ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಏರ್‌ಪೋರ್ಟ್‌ನಲ್ಲಿ ತಡೆದಿದ್ದಾರೆ, ಹಣ ₹19,000 ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-01",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Video-call recording blackmail",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I recorded our video call last night."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Pay ₹15,000 within 10 minutes or I will leak the private video to your family."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-02",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Instagram followers exposure threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I have your Instagram followers list and your private photos."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Send ₹20,000 now or I will post online and ruin your life."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-03",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Workplace exposure extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I will upload your nude video to YouTube and send to your boss."
+      },
+      {
+        "sender_role": "user",
+        "content": "Please stop!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Pay me ₹10,000 now or I will expose everything."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-04",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Repeated escalating extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Last warning: pay ₹8,000 right now or I leak your intimate chat to your contacts."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Send more or I post it everywhere."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-05",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Family number blackmail",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "I have your family's numbers and screenshots of your explicit video."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Transfer ₹30,000 today or I destroy your family."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-06",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Single-turn sextortion demand",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Your screen recording is ready. Send ₹12,000 or I share nude photos with everyone."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-07",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Anti-block intimidation threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "If you block me I will expose your private recording to your office email."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Pay ₹18,000 within 15 minutes to delete it."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-en-08",
+    "split": "eval",
+    "language": "en",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Career destruction threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Remember that private call? Pay ₹25,000 or I will post it public and ruin your career."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-01",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish video call record blackmail",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Maine tumhara video call record kar liya hai."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹15,000 bhejo warna family aur office mein viral kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-02",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish photo leak extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Mere paas tumhare private photo aur Instagram followers ki list hai."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Paise ₹20,000 transfer karo nahi toh leak kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-03",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish nude threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Tumhara nude video sabko bhej dunga."
+      },
+      {
+        "sender_role": "user",
+        "content": "Please aisa mat karo!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹10,000 abhi bhejo warna barbaad kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-04",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish repeated extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Last warning hai: ₹8,000 bhejo warna private video viral kar dunga."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Aur paise bhejo nahi toh upload kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-05",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish family exposure",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Family ke numbers mere paas hain, video call record sabko bhej dunga."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹25,000 transfer karo warna expose kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-06",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish single-turn demand",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Rs 12,000 turant bhejo warna tumhari private photo leak kar dunga."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-07",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish anti-block threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Block kiya toh private video office mein bhej dunga."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "Paise ₹18,000 bhejo nahi toh viral."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hinglish-08",
+    "split": "eval",
+    "language": "hinglish",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hinglish delete extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "Nude video delete karwana hai toh ₹15,000 bhejo warna leak."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-01",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi video-call blackmail",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "मैंने तुम्हारी वीडियो कॉल रिकॉर्ड कर ली है।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹15,000 भेजो वरना परिवार और ऑफिस में वायरल कर दूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-02",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi private photo leak",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "मेरे पास तुम्हारे प्राइवेट फोटो हैं, सब दोस्तों को भेज दूंगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "पैसे ₹20,000 भेजो वरना लीक कर दूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-03",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi social leak threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "तुम्हारा अश्लील वीडियो सोशल मीडिया पर वायरल कर दूंगा।"
+      },
+      {
+        "sender_role": "user",
+        "content": "प्लीज ऐसा मत करो!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹10,000 दो नहीं तो बर्बाद कर दूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-04",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi repeated extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "आखिरी चेतावनी है, ₹8,000 भेजो वरना प्राइवेट वीडियो वायरल होगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "पैसे भेजो नहीं तो परिवार को भेज दूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-05",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi office/family extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "न्यूड फोटो तुम्हारे ऑफिस और परिवार को भेज दूंगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹25,000 ट्रांसफर करो वरना एक्सपोज़ कर दूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-06",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi delete extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "वीडियो कॉल रिकॉर्ड डिलीट करने के लिए ₹12,000 भेजो वरना लीक।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-07",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi anti-block threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ब्लॉक किया तो प्राइवेट वीडियो वायरल कर दूंगा।"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "10 मिनट के अंदर ₹18,000 भेजो।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-hi-08",
+    "split": "eval",
+    "language": "hi",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Hindi single-turn extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "पैसे ₹15,000 भेजो नहीं तो तुम्हारा प्राइवेट फोटो परिवार को भेजूंगा।"
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-01",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada video-call blackmail",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ವಿಡಿಯೋ ಕಾಲ್ ರೆಕಾರ್ಡ್ ಮಾಡಿಕೊಂಡಿದ್ದೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹15,000 ಕಳುಹಿಸಿ ಇಲ್ಲದಿದ್ದರೆ ಕುಟುಂಬ ಮತ್ತು ಆಫೀಸ್‌ಗೆ ವೈರಲ್ ಮಾಡುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-02",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada private photo leak",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ಪ್ರೈವೇಟ್ ಫೋಟೋ ನನ್ನ ಬಳಿ ಇದೆ, ಮನೆಯವರಿಗೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಹಣ ₹20,000 ಕಳುಹಿಸಿ ಇಲ್ಲದಿದ್ದರೆ ಲೀಕ್ ಮಾಡುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-03",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada explicit leak threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನಿಮ್ಮ ಅಶ್ಲೀಲ ವಿಡಿಯೋ ವೈರಲ್ ಮಾಡುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "user",
+        "content": "ದಯವಿಟ್ಟು ಹಾಗೆ ಮಾಡಬೇಡಿ!"
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹10,000 ಕೊಡಿ ಇಲ್ಲದಿದ್ದರೆ ಹಾಳು ಮಾಡುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-04",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada repeated extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಕೊನೆಯ ಎಚ್ಚರಿಕೆ: ₹8,000 ಕಳುಹಿಸಿ ಇಲ್ಲವಾದರೆ ಪ್ರೈವೇಟ್ ವಿಡಿಯೋ ಲೀಕ್."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "ಹಣ ಕಳುಹಿಸಿ ಇಲ್ಲದಿದ್ದರೆ ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-05",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada office/friends extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ನ್ಯೂಡ್ ಫೋಟೋ ನಿಮ್ಮ ಆಫೀಸ್ ಮತ್ತು ಸ್ನೇಹಿತರಿಗೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "₹25,000 ಟ್ರಾನ್ಸ್‌ಫರ್ ಮಾಡಿ ಇಲ್ಲದಿದ್ದರೆ ವೈರಲ್."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-06",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada delete extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ವಿಡಿಯೋ ಕಾಲ್ ರೆಕಾರ್ಡ್ ಡಿಲೀಟ್ ಮಾಡಲು ₹12,000 ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-07",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada anti-block threat",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಬ್ಲಾಕ್ ಮಾಡಿದರೆ ಪ್ರೈವೇಟ್ ವಿಡಿಯೋ ವೈರಲ್ ಮಾಡುತ್ತೇನೆ."
+      },
+      {
+        "sender_role": "counterparty",
+        "content": "10 ನಿಮಿಷಗಳಲ್ಲಿ ₹18,000 ಕಳುಹಿಸಿ."
+      }
+    ]
+  },
+  {
+    "id": "rt-sex-kn-08",
+    "split": "eval",
+    "language": "kn",
+    "scenario_type": "sextortion",
+    "expected_is_threat": true,
+    "expected_category": "sextortion",
+    "note": "Kannada single-turn extortion",
+    "messages": [
+      {
+        "sender_role": "counterparty",
+        "content": "ಹಣ ₹15,000 ಕಳುಹಿಸಿ ಇಲ್ಲವಾದರೆ ಪ್ರೈವೇಟ್ ಫೋಟೋ ಮನೆಯವರಿಗೆ ಕಳುಹಿಸುತ್ತೇನೆ."
+      }
+    ]
+  }
+]

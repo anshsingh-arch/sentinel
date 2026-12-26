@@ -40,26 +40,66 @@ class SlidingWindowRateLimiter:
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    """Apply sliding-window rate limits per client IP (excluding health probes)."""
+    """Apply sliding-window rate limits per client IP (with optional stricter per-path caps)."""
 
-    def __init__(self, app: ASGIApp, limiter: SlidingWindowRateLimiter) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        limiter: SlidingWindowRateLimiter,
+        route_limiters: list[tuple[frozenset[str], SlidingWindowRateLimiter]] | None = None,
+    ) -> None:
         super().__init__(app)
         self.limiter = limiter
+        self.route_limiters = route_limiters or []
 
     async def dispatch(
         self,
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        if request.url.path.endswith("/health") or request.url.path.endswith("/ready"):
+        path = request.url.path
+        if path.endswith("/health") or path.endswith("/ready"):
             return await call_next(request)
 
         client_host = request.client.host if request.client else "unknown"
+
+        # Enforce stricter per-route burst/daily limits before the global cap.
+        effective_limit = self.limiter.max_requests
+        effective_remaining = self.limiter.max_requests
+        for paths, route_limiter in self.route_limiters:
+            if path in paths:
+                r_allowed, r_remaining, r_retry = route_limiter.check(f"{client_host}:{path}")
+                if not r_allowed:
+                    return JSONResponse(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        headers={
+                            "Retry-After": str(r_retry),
+                            "X-RateLimit-Limit": str(route_limiter.max_requests),
+                            "X-RateLimit-Remaining": "0",
+                        },
+                        content={
+                            "error": {
+                                "code": "RATE_LIMIT_EXCEEDED",
+                                "message": (
+                                    "Analysis rate limit reached. Please wait a moment "
+                                    "before scanning another conversation."
+                                ),
+                            }
+                        },
+                    )
+                if r_remaining < effective_remaining:
+                    effective_limit = route_limiter.max_requests
+                    effective_remaining = r_remaining
+
         allowed, remaining, retry_after = self.limiter.check(client_host)
         if not allowed:
             return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                headers={"Retry-After": str(retry_after)},
+                headers={
+                    "Retry-After": str(retry_after),
+                    "X-RateLimit-Limit": str(self.limiter.max_requests),
+                    "X-RateLimit-Remaining": "0",
+                },
                 content={
                     "error": {
                         "code": "RATE_LIMIT_EXCEEDED",
@@ -68,7 +108,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 },
             )
 
+        if remaining < effective_remaining:
+            effective_limit = self.limiter.max_requests
+            effective_remaining = remaining
+
         response = await call_next(request)
-        response.headers["X-RateLimit-Limit"] = str(self.limiter.max_requests)
-        response.headers["X-RateLimit-Remaining"] = str(remaining)
+        response.headers["X-RateLimit-Limit"] = str(effective_limit)
+        response.headers["X-RateLimit-Remaining"] = str(effective_remaining)
         return response

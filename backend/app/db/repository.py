@@ -16,6 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.ai.pii_redactor import redact_pii
 from app.ai.preprocessor import preprocess_text
 from app.core.config import Settings, get_settings
+from app.core.encryption import decrypt_field, encrypt_field
 from app.core.exceptions import SentinelAPIError
 from app.schemas.alert import AlertItem
 from app.schemas.common import AlertStatus, Severity, ThreatDomain
@@ -230,12 +231,20 @@ def _seed_default_playbooks() -> dict[tuple[str, str], PlaybookItem]:
 class InMemoryRepository:
     """Thread-safe-enough single-process store mirroring Supabase RLS semantics for dev/tests."""
 
-    def __init__(self) -> None:
+    def __init__(self, encryption_key: str = "") -> None:
+        self._encryption_key = encryption_key
         self._profiles: dict[UUID, UserProfileItem] = {}
         self._conversations: dict[UUID, _StoredConversation] = {}
         self._alerts: dict[UUID, tuple[UUID, AlertItem]] = {}
         self._evidence: dict[UUID, tuple[UUID, EvidenceItem]] = {}
         self._playbooks: dict[tuple[str, str], PlaybookItem] = _seed_default_playbooks()
+
+    def _decrypt_message(self, item: MessageItem) -> MessageItem:
+        if not self._encryption_key:
+            return item
+        return item.model_copy(
+            update={"content_redacted": decrypt_field(item.content_redacted, self._encryption_key)}
+        )
 
     def ping_health(self) -> bool:
         return True
@@ -354,7 +363,7 @@ class InMemoryRepository:
             message_count=len(c.messages),
             created_at=c.created_at,
             updated_at=c.updated_at,
-            messages=list(c.messages),
+            messages=[self._decrypt_message(m) for m in c.messages],
             latest_assessment=latest,
         )
 
@@ -385,18 +394,19 @@ class InMemoryRepository:
         for msg in messages:
             pre = preprocess_text(msg.content)
             redacted = redact_pii(pre.normalized)
-            item = MessageItem(
+            stored_text = encrypt_field(redacted.redacted_text, self._encryption_key)
+            stored_item = MessageItem(
                 id=uuid4(),
                 conversation_id=conversation_id,
                 sequence_no=next_seq,
                 sender_role=msg.sender_role,
-                content_redacted=redacted.redacted_text,
+                content_redacted=stored_text,
                 language_hint=pre.language_hint,
                 sent_at=msg.sent_at,
                 created_at=now,
             )
-            c.messages.append(item)
-            created.append(item)
+            c.messages.append(stored_item)
+            created.append(self._decrypt_message(stored_item))
             next_seq += 1
         c.updated_at = now
         return created
@@ -411,7 +421,7 @@ class InMemoryRepository:
     ) -> tuple[list[MessageItem], int]:
         c = self._require_owned_conversation(user_id, conversation_id)
         total = len(c.messages)
-        return list(c.messages[offset : offset + limit]), total
+        return [self._decrypt_message(m) for m in c.messages[offset : offset + limit]], total
 
     def save_assessment(
         self,

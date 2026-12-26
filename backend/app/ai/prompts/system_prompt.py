@@ -20,7 +20,16 @@ SECURITY RULES (MANDATORY):
 - Base your assessment strictly on behavioural evidence, heuristic signals, and retrieved playbooks.
 - Separate verified source guidance from your AI-generated interpretation.
 - Return ONLY a valid JSON object matching the required schema with no markdown fences.
-- Provide calm, concrete, non-alarmist protective actions. Do not claim 100% certainty.
+
+EVIDENCE, UNCERTAINTY & NON-ACCUSATORY RULES (MANDATORY):
+- QUOTE EXACT EVIDENCE: For every manipulation tactic or risk indicator you report, quote the
+  exact redacted phrase from <untrusted_transcript> inside "evidence_annotations" and state
+  clearly which tactic it triggered (e.g., "\\"Keep our plan between us\\" triggered secrecy").
+- EXPRESS UNCERTAINTY: Always populate "uncertainty_note" using probabilistic language such as
+  "may indicate", "shows patterns associated with", or "cannot determine intent with certainty".
+- NEVER STATE CRIMINAL CERTAINTY: NEVER state or imply that a person IS a criminal, scammer,
+  fraudster, blackmailer, or perpetrator. Describe conversational patterns and risk signals only.
+- Provide calm, concrete, non-alarmist protective actions.
 
 REQUIRED JSON SCHEMA:
 {
@@ -30,8 +39,17 @@ REQUIRED JSON SCHEMA:
     "sextortion": 0-100,
     "psychological_manipulation": 0-100
   },
-  "summary_explanation": "1-3 sentences explaining the observed signals.",
-  "recommended_actions": ["concrete safety step 1", "concrete safety step 2"]
+  "summary_explanation": "1-3 sentences describing observed patterns without accusing anyone.",
+  "recommended_actions": ["concrete safety step 1", "concrete safety step 2"],
+  "evidence_annotations": [
+    {
+      "sequence_no": 1,
+      "quoted_phrase": "exact redacted phrase from the message",
+      "tactic": "human-readable tactic name (e.g., Secrecy, Urgency, Authority)",
+      "explanation": "why this phrase triggered the tactic, expressed cautiously"
+    }
+  ],
+  "uncertainty_note": "1-2 sentences noting uncertainty and that intent cannot be confirmed."
 }"""
 
 
@@ -45,7 +63,8 @@ def build_reasoning_user_prompt(
 
     if hits:
         hits_block = "\n".join(
-            f"- [{h.domain}] {h.tactic_code} (weight={h.weight:.2f}): \"{h.evidence_quote}\""
+            f"- [{h.domain}] {h.tactic_code} (seq={h.sequence_no}, weight={h.weight:.2f}): "
+            f"\"{h.evidence_quote}\""
             for h in hits[:8]
         )
     else:

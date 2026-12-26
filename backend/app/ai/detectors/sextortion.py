@@ -18,9 +18,14 @@ SEXTORTION_RULES: tuple[DetectorRule, ...] = (
             r".{0,40}(?:to\s*your\s*(?:family|friends|contacts|boss|office|followers)"
             r"|online|public|everyone)"
             r"|(?:recorded\s*(?:our|your)\s*(?:video\s*call|screen)"
-            r"|have\s*your\s*(?:private|nude)\s*(?:video|photos?))"
-            r".{0,55}(?:pay|send|transfer|money|rs\.?|usd|rupees|family|friends|contacts"
-            r"|boss|viral)",
+            r"|video\s*call\s*record|have\s*your\s*(?:private|nude)\s*(?:video|photos?)"
+            r"|private\s*(?:photo|video)|nude)"
+            r".{0,60}(?:pay|send|transfer|money|rs\.?|usd|rupees|family|friends|contacts"
+            r"|boss|office|viral|leak|bhej\s*dunga|paise)"
+            r"|(?:वीडियो\s*कॉल\s*रिकॉर्ड|प्राइवेट\s*(?:फोटो|वीडियो)|न्यूड|अश्लील)"
+            r".{0,60}(?:वायरल|लीक|परिवार|ऑफिस|दोस्तों|भेज\s*दूंगा|पैसे|रुपये|₹)"
+            r"|(?:ವಿಡಿಯೋ\s*ಕಾಲ್\s*ರೆಕಾರ್ಡ್|ಪ್ರೈವೇಟ್\s*(?:ಫೋಟೋ|ವಿಡಿಯೋ)|ನ್ಯೂಡ್|ಅಶ್ಲೀಲ)"
+            r".{0,60}(?:ವೈರಲ್|ಲೀಕ್|ಕುಟುಂಬ|ಮನೆಯವರಿಗೆ|ಆಫೀಸ್|ಸ್ನೇಹಿತರಿಗೆ|ಕಳುಹಿಸುತ್ತೇನೆ|ಹಣ|₹)",
             re.IGNORECASE,
         ),
         explanation="Threatens to distribute private, intimate, or recorded video-call material.",
@@ -38,7 +43,13 @@ SEXTORTION_RULES: tuple[DetectorRule, ...] = (
         pattern=re.compile(
             r"(?:pay\s*(?:me|now|within)|send\s*(?:rs\.?|inr|₹|\$|money)).{0,45}"
             r"(?:or\s*i\s*(?:will|'ll)\s*(?:expose|ruin"
-            r"|send\s*to\s*your\s*(?:family|contacts|office|friends)|post\s*online))",
+            r"|send\s*to\s*your\s*(?:family|contacts|office|friends)|post\s*online))"
+            r"|(?:paise|rs\.?|₹|rupaye).{0,35}(?:bhejo|transfer|do).{0,35}"
+            r"(?:warna|nahi\s*toh?).{0,45}(?:viral|leak|family|expose|barbaad|upload)"
+            r"|(?:पैसे|₹|रुपये).{0,40}(?:भेजो|भेज\s*दो|दो|ट्रांसफर).{0,35}"
+            r"(?:वरना|नहीं\s*तो).{0,50}(?:वायरल|लीक|एक्सपोज़|बर्बाद|परिवार|ऑफिस)"
+            r"|(?:ಹಣ|₹|ರೂಪಾಯಿ).{0,40}(?:ಕಳುಹಿಸಿ|ಕೊಡಿ|ಟ್ರಾನ್ಸ್‌?ಫರ್).{0,35}"
+            r"(?:ಇಲ್ಲದಿದ್ದರೆ|ಇಲ್ಲವಾದರೆ).{0,50}(?:ವೈರಲ್|ಲೀಕ್|ಹಾಳು|ಕುಟುಂಬ|ಮನೆಯವರಿಗೆ|ಆಫೀಸ್)",
             re.IGNORECASE,
         ),
         explanation="Demands money under explicit threat of public or family/workplace exposure.",

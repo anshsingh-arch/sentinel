@@ -1,6 +1,7 @@
-"""Authentication helper routes (WebSocket ticket issuance)."""
+"""Authentication helper routes (profile, DPDP export/delete, WebSocket ticket issuance)."""
 
 import time
+from datetime import UTC, datetime
 from uuid import NAMESPACE_DNS, uuid5
 
 import jwt
@@ -15,10 +16,22 @@ from app.core.security import (
     get_ws_ticket_store,
 )
 from app.db.repository import SentinelRepository, get_repository
+from app.schemas.alert import AlertItem
 from app.schemas.common import WSTicketRequest, WSTicketResponse
+from app.schemas.conversation import ConversationDetail
 from app.schemas.profile import UserProfileItem, UserProfileUpdate
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+class DPDPDataExportResponse(BaseModel):
+    """Structured export bundle fulfilling DPDP Act 2023 Section 11 right to access."""
+
+    exported_at: datetime
+    act_reference: str = "Digital Personal Data Protection Act, 2023 (India) — Section 11"
+    profile: UserProfileItem
+    conversations: list[ConversationDetail]
+    alerts: list[AlertItem]
 
 
 @router.get("/me", response_model=UserProfileItem)
@@ -38,6 +51,24 @@ async def update_my_profile(
 ) -> UserProfileItem:
     """Update the authenticated user's retention and alert preferences."""
     return repo.update_profile(user.user_id, payload)
+
+
+@router.get("/export", response_model=DPDPDataExportResponse)
+async def export_my_data(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repo: SentinelRepository = Depends(get_repository),
+) -> DPDPDataExportResponse:
+    """Export all profile, conversation, and alert records owned by the authenticated user."""
+    profile = repo.get_profile(user.user_id, role=user.role)
+    summaries = repo.list_conversations(user.user_id, limit=500, offset=0)
+    conversations = [repo.get_conversation(user.user_id, s.id) for s in summaries]
+    alerts = repo.list_alerts(user.user_id)
+    return DPDPDataExportResponse(
+        exported_at=datetime.now(UTC),
+        profile=profile,
+        conversations=conversations,
+        alerts=alerts,
+    )
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

@@ -54,8 +54,12 @@ class Settings(BaseSettings):
     google_safe_browsing_api_key: str = ""
 
     # Security & limits
+    conversation_encryption_key: str = ""
     ws_ticket_ttl_seconds: int = Field(default=30, ge=5, le=120)
     rate_limit_requests_per_minute: int = Field(default=60, ge=1)
+    analyse_rate_limit_per_minute: int = Field(default=20, ge=1)
+    analyse_rate_limit_per_day: int = Field(default=200, ge=1)
+    abuse_max_distinct_targets_per_hour: int = Field(default=15, ge=1)
     max_request_body_bytes: int = Field(default=1_048_576, ge=1024)
     max_evidence_upload_bytes: int = Field(default=5_242_880, ge=1024)
     default_retention_days: int = Field(default=30, ge=1, le=365)

@@ -57,6 +57,8 @@ services:
         sync: false
       - key: RATE_LIMIT_REQUESTS_PER_MINUTE
         value: "60"
+      - key: CONVERSATION_ENCRYPTION_KEY
+        sync: false
       - key: MAX_EVIDENCE_UPLOAD_BYTES
         value: "5242880"
       - key: DEFAULT_RETENTION_DAYS

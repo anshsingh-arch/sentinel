@@ -21,6 +21,7 @@ from supabase import Client, ClientOptions, create_client
 from app.ai.pii_redactor import redact_pii
 from app.ai.preprocessor import preprocess_text
 from app.core.config import Settings
+from app.core.encryption import decrypt_field, encrypt_field
 from app.core.exceptions import SentinelAPIError
 from app.schemas.alert import AlertItem
 from app.schemas.common import AlertStatus, Severity, ThreatDomain
@@ -53,6 +54,7 @@ class SupabaseRepository:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+        self._encryption_key = settings.conversation_encryption_key
         self._system_client: Client | None = None
         if settings.supabase_service_role_key:
             self._system_client = create_client(
@@ -238,7 +240,7 @@ class SupabaseRepository:
             .execute()
             .data
         )
-        messages = [_row_to_message(r) for r in msg_rows]
+        messages = [_row_to_message(r, self._encryption_key) for r in msg_rows]
         assessments = self.list_assessments(user_id, conversation_id)
         summary = _row_to_summary(conv_rows[0], message_count=len(messages))
         return ConversationDetail(
@@ -270,8 +272,8 @@ class SupabaseRepository:
                     "conversation_id": str(conversation_id),
                     "user_id": str(user_id),
                     "sender_role": msg.sender_role,
-                    "content_raw": msg.content,
-                    "content_redacted": redacted.redacted_text,
+                    "content_raw": encrypt_field(msg.content, self._encryption_key),
+                    "content_redacted": encrypt_field(redacted.redacted_text, self._encryption_key),
                     "language_hint": pre.language_hint,
                     "metadata": msg.metadata,
                     "sent_at": msg.sent_at.isoformat() if msg.sent_at else None,
@@ -279,7 +281,7 @@ class SupabaseRepository:
             )
 
         inserted = _as_rows(self._user_client.table("messages").insert(records).execute().data)
-        return [_row_to_message(r) for r in inserted]
+        return [_row_to_message(r, self._encryption_key) for r in inserted]
 
     def list_messages(
         self,
@@ -300,7 +302,7 @@ class SupabaseRepository:
             .execute()
             .data
         )
-        return [_row_to_message(r) for r in rows], detail.message_count
+        return [_row_to_message(r, self._encryption_key) for r in rows], detail.message_count
 
     def get_assessment(self, user_id: UUID, assessment_id: UUID) -> RiskAssessmentResult:
         rows = _as_rows(
@@ -627,14 +629,14 @@ def _row_to_summary(row: dict[str, Any], message_count: int | None = None) -> Co
     )
 
 
-def _row_to_message(row: dict[str, Any]) -> MessageItem:
+def _row_to_message(row: dict[str, Any], encryption_key: str = "") -> MessageItem:
     sent_raw = row.get("sent_at")
     return MessageItem(
         id=UUID(str(row["id"])),
         conversation_id=UUID(str(row["conversation_id"])),
         sequence_no=int(row["sequence_no"]),
         sender_role=row["sender_role"],
-        content_redacted=str(row["content_redacted"]),
+        content_redacted=decrypt_field(str(row["content_redacted"]), encryption_key),
         language_hint=str(row.get("language_hint", "unknown")),
         sent_at=datetime.fromisoformat(str(sent_raw)) if sent_raw else None,
         created_at=datetime.fromisoformat(str(row["created_at"])),

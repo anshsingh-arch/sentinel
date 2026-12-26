@@ -10,7 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.v1.router import api_v1_router
+from app.api.v1.routes.mobile_analyse import router as mobile_analyse_router
 from app.api.v1.ws.stream import ws_router
+from app.core.abuse_guard import AbuseGuard
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -74,8 +76,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestSizeLimitMiddleware, max_body_bytes=cfg.max_request_body_bytes)
 
     limiter = SlidingWindowRateLimiter(max_requests=cfg.rate_limit_requests_per_minute)
+    analyse_burst_limiter = SlidingWindowRateLimiter(
+        max_requests=cfg.analyse_rate_limit_per_minute, window_seconds=60
+    )
+    analyse_daily_limiter = SlidingWindowRateLimiter(
+        max_requests=cfg.analyse_rate_limit_per_day, window_seconds=86_400
+    )
+    analyse_paths = frozenset(
+        {
+            "/analyse",
+            f"{cfg.api_v1_prefix}/analyse",
+            f"{cfg.api_v1_prefix}/analysis/ephemeral",
+        }
+    )
     app.state.rate_limiter = limiter
-    app.add_middleware(RateLimitMiddleware, limiter=limiter)
+    app.state.analyse_rate_limiter = analyse_burst_limiter
+    app.state.analyse_daily_limiter = analyse_daily_limiter
+    app.state.abuse_guard = AbuseGuard(
+        max_distinct_targets_per_hour=cfg.abuse_max_distinct_targets_per_hour
+    )
+    app.add_middleware(
+        RateLimitMiddleware,
+        limiter=limiter,
+        route_limiters=[
+            (analyse_paths, analyse_burst_limiter),
+            (analyse_paths, analyse_daily_limiter),
+        ],
+    )
 
     app.add_middleware(
         CORSMiddleware,
@@ -130,6 +157,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return JSONResponse(status_code=status.HTTP_200_OK, content=body.model_dump(mode="json"))
 
+    app.include_router(mobile_analyse_router)
     app.include_router(api_v1_router, prefix=cfg.api_v1_prefix)
     app.include_router(ws_router)
     return app
