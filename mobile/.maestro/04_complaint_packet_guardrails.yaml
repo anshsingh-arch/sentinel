@@ -1,0 +1,23 @@
+appId: com.sentinel.mobile
+name: Confirmed-Only Complaint Packet and Anti-Harassment Attestation
+---
+- launchApp:
+    clearState: false
+- tapOn: "Cases"
+- tapOn:
+    text: ".*HIGH.*|.*Sextortion.*|.*Romance.*"
+    index: 0
+- assertVisible:
+    text: ".*Do you confirm this person is a scammer\\?.*"
+- tapOn:
+    text: ".*Yes, confirm.*"
+- assertVisible: "COMPLAINT PACKET"
+- assertVisible:
+    text: ".*strictly for official authorities.*"
+- tapOn:
+    text: ".*Export Complaint Packet as PDF.*"
+    optional: true
+- tapOn:
+    id: ".*official.*"
+    optional: true
+- assertVisible: "1930"

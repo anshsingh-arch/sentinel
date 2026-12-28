@@ -1,0 +1,28 @@
+appId: com.sentinel.mobile
+name: Onboarding, DPDP Consent, and Private Local Mode
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: ".*"
+- tapOn:
+    text: "Next|Continue|Get Started"
+    optional: true
+- tapOn:
+    text: "Next|Continue|Get Started"
+    optional: true
+- tapOn:
+    text: "Get Started|Continue to Consent|Accept & Continue"
+    optional: true
+- assertVisible:
+    text: ".*DPDP.*|.*Consent.*|.*Privacy.*"
+- tapOn:
+    text: ".*Accept.*|.*Save.*Continue.*"
+- assertVisible:
+    text: ".*Sign In.*|.*Private.*|.*Continue.*"
+- tapOn:
+    text: ".*Private.*|.*Offline.*|.*Skip.*"
+- assertVisible:
+    text: "Home"
+- assertVisible:
+    text: "Analyse"

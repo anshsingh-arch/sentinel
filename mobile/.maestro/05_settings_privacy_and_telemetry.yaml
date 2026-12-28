@@ -1,0 +1,20 @@
+appId: com.sentinel.mobile
+name: Settings Privacy Policy, Telemetry Opt-In, and Delete All
+---
+- launchApp:
+    clearState: false
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: ".*Diagnostics.*"
+    direction: DOWN
+- assertVisible: "Crash Reporting (Zero Chat Content)"
+- assertVisible: "Anonymous Usage Analytics"
+- assertVisible:
+    text: ".*1930.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Delete All.*"
+    direction: DOWN
+- assertVisible:
+    text: ".*Delete All.*"

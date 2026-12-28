@@ -1,0 +1,23 @@
+appId: com.sentinel.mobile
+name: Check Before You Pay and Pause Interstitial
+---
+- launchApp:
+    clearState: false
+- tapOn: "Home"
+- tapOn:
+    text: ".*Check before you pay.*"
+- assertVisible:
+    text: "Check before you pay."
+- tapOn: "Fake Refund UPI"
+- tapOn: "Check Payment Safety"
+- assertVisible: "Pause before paying"
+- assertVisible:
+    text: ".*Risk indicator, not proof.*"
+- tapOn: "Verify through another route"
+- assertVisible:
+    text: ".*official bank app.*"
+- tapOn: "Ignore"
+- tapOn: "Benign Dinner Split"
+- tapOn: "Check Payment Safety"
+- assertVisible: "LOW"
+- assertNotVisible: "Pause before paying"

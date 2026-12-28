@@ -1,0 +1,19 @@
+appId: com.sentinel.mobile
+name: Analyse Scam Flow and Risk Disclaimer
+---
+- launchApp:
+    clearState: false
+- tapOn: "Analyse"
+- assertVisible:
+    text: ".*Analyse.*"
+- inputText: "Dear customer, your SBI account will be blocked today. Share your OTP immediately."
+- tapOn:
+    text: ".*Analyse.*|.*Scan.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Risk indicator, not proof.*"
+    timeout: 25000
+- assertVisible:
+    text: ".*Confidence.*"
+- assertVisible:
+    text: ".*This was wrong.*"

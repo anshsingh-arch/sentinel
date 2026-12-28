@@ -1,0 +1,11 @@
+appId: com.sentinel.mobile
+name: SENTINEL Mobile E2E Suite
+flows:
+  - 01_onboarding_consent_auth.yaml
+  - 02_analyse_scam_and_disclaimer.yaml
+  - 03_check_before_you_pay.yaml
+  - 04_complaint_packet_guardrails.yaml
+  - 05_settings_privacy_and_telemetry.yaml
+tags:
+  - release
+  - privacy
