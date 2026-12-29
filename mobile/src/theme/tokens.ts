@@ -43,9 +43,9 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  sm: 10,
+  sm: 12,
   md: 16,
-  lg: 22,
+  lg: 24,
   xl: 28,
   pill: 999,
 } as const;
@@ -63,20 +63,20 @@ export const typography = {
 
 export const glassGradients = {
   default: [
-    "rgba(255, 255, 255, 0.12)",
-    "rgba(255, 255, 255, 0.03)",
-    "rgba(76, 84, 34, 0.22)",
+    "rgba(255, 255, 255, 0.14)",
+    "rgba(255, 255, 255, 0.04)",
+    "rgba(76, 84, 34, 0.28)",
   ] as const,
   elevated: [
     "rgba(255, 255, 255, 0.16)",
-    "rgba(24, 16, 12, 0.72)",
-    "rgba(255, 140, 66, 0.14)",
+    "rgba(255, 255, 255, 0.04)",
+    "rgba(76, 84, 34, 0.32)",
   ] as const,
   inset: [
-    "rgba(255, 255, 255, 0.08)",
-    "rgba(14, 10, 12, 0.56)",
+    "rgba(255, 255, 255, 0.07)",
+    "rgba(12, 9, 7, 0.54)",
   ] as const,
-  orangeButton: ["#FFA05C", "#FF8C42", "#E8722B"] as const,
+  orangeButton: ["#FFA463", "#FF8C42", "#E67229"] as const,
 } as const;
 
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";

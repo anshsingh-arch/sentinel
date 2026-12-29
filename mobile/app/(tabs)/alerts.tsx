@@ -72,13 +72,15 @@ export default function AlertsScreen() {
           title="Check Before You Pay"
           icon="cash-outline"
           variant="secondary"
+          size="sm"
           onPress={() => router.push("/check-pay")}
-          style={styles.flexBtn}
+          style={styles.quickPrimaryBtn}
         />
         <PrimaryButton
           title="Test Alert"
           icon="notifications-outline"
           variant="ghost"
+          size="sm"
           onPress={() => {
             const first = alerts[0];
             void sendScamAlertNotification({
@@ -159,49 +161,57 @@ export default function AlertsScreen() {
                   </View>
                 </Pressable>
 
-                <View style={styles.actionRow}>
+                <View style={styles.actionsStack}>
                   {alert.riskLevel === "HIGH" ? (
                     <PrimaryButton
                       title="Confirm & Report"
                       icon="document-text-outline"
                       variant="danger"
+                      size="md"
+                      fullWidth
                       onPress={() => router.push(`/evidence/${alert.caseId}` as "/evidence/[id]")}
-                      style={styles.flexBtn}
                     />
                   ) : null}
-                  {isOpen ? (
-                    <>
+
+                  <View style={styles.actionRow}>
+                    {isOpen ? (
+                      <>
+                        <PrimaryButton
+                          title="Acknowledge"
+                          icon="checkmark"
+                          variant="secondary"
+                          size="sm"
+                          onPress={() => {
+                            void triggerHaptic("success", hapticsEnabled);
+                            updateAlertStatus(alert.id, "acknowledged");
+                          }}
+                          style={styles.flexBtn}
+                        />
+                        <PrimaryButton
+                          title="Dismiss"
+                          variant="ghost"
+                          size="sm"
+                          onPress={() => {
+                            void triggerHaptic("light", hapticsEnabled);
+                            updateAlertStatus(alert.id, "dismissed");
+                          }}
+                          style={styles.dismissBtn}
+                        />
+                      </>
+                    ) : (
                       <PrimaryButton
-                        title="Acknowledge"
-                        icon="checkmark"
-                        variant="secondary"
-                        onPress={() => {
-                          void triggerHaptic("success", hapticsEnabled);
-                          updateAlertStatus(alert.id, "acknowledged");
-                        }}
-                        style={styles.flexBtn}
-                      />
-                      <PrimaryButton
-                        title="Dismiss"
+                        title="Reopen Alert"
+                        icon="refresh"
                         variant="ghost"
+                        size="sm"
+                        fullWidth
                         onPress={() => {
-                          void triggerHaptic("light", hapticsEnabled);
-                          updateAlertStatus(alert.id, "dismissed");
+                          void triggerHaptic("selection", hapticsEnabled);
+                          updateAlertStatus(alert.id, "open");
                         }}
-                        style={styles.dismissBtn}
                       />
-                    </>
-                  ) : (
-                    <PrimaryButton
-                      title="Reopen Alert"
-                      icon="refresh"
-                      variant="ghost"
-                      onPress={() => {
-                        void triggerHaptic("selection", hapticsEnabled);
-                        updateAlertStatus(alert.id, "open");
-                      }}
-                    />
-                  )}
+                    )}
+                  </View>
                 </View>
 
                 <View style={styles.feedbackSpacing}>
@@ -299,6 +309,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs + 2,
     marginBottom: spacing.md,
   },
+  actionsStack: {
+    gap: spacing.sm,
+  },
   actionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -308,7 +321,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dismissBtn: {
-    flexShrink: 0,
+    minWidth: 96,
   },
   emptyState: {
     alignItems: "center",
@@ -327,8 +340,13 @@ const styles = StyleSheet.create({
   },
   quickRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: spacing.sm,
+  },
+  quickPrimaryBtn: {
+    flex: 1,
+    minWidth: 180,
   },
   noticeBox: {
     flexDirection: "row",

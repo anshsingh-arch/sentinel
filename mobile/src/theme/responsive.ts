@@ -23,9 +23,9 @@ export function useResponsive(): ResponsiveMetrics {
   const isLargePhone = width >= 412;
   const isTablet = width >= 768;
 
-  const horizontalPadding = isSmallPhone ? 14 : isTablet ? 32 : 20;
+  const horizontalPadding = isSmallPhone ? 16 : isTablet ? 32 : 20;
   const contentMaxWidth = isTablet ? 680 : 520;
-  const cardPadding = isSmallPhone ? 14 : 18;
+  const cardPadding = isSmallPhone ? 16 : 18;
 
   const scaleFactor = isSmallPhone ? 0.93 : isLargePhone ? 1.03 : 1;
 

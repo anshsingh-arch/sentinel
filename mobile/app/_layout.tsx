@@ -21,7 +21,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 configureNotificationHandler();
 
 function RootNavigator() {
-  const { hydrated, hasCompletedOnboarding, consent, auth } = useApp();
+  const { hydrated, consent, auth } = useApp();
   const segments = useSegments();
   const router = useRouter();
 
@@ -34,6 +34,7 @@ function RootNavigator() {
     const top = segments[0];
     if (
       top === "privacy-policy" ||
+      top === "onboarding" ||
       top === "consent" ||
       top === "monitor" ||
       top === "check-pay" ||
@@ -43,22 +44,19 @@ function RootNavigator() {
       return;
     }
 
-    if (!hasCompletedOnboarding) {
-      if (top !== "onboarding") router.replace("/onboarding");
+    // First-time launch goes directly to the website-matched Sign In page (/auth).
+    if (auth.mode === "none") {
+      if (top !== "auth") router.replace("/auth");
       return;
     }
     if (!consent.accepted) {
       router.replace("/consent");
       return;
     }
-    if (auth.mode === "none") {
-      if (top !== "auth") router.replace("/auth");
-      return;
-    }
-    if (top === "onboarding" || top === "auth") {
+    if (top === "auth") {
       router.replace("/(tabs)");
     }
-  }, [auth.mode, consent.accepted, hasCompletedOnboarding, hydrated, router, segments]);
+  }, [auth.mode, consent.accepted, hydrated, router, segments]);
 
   useEffect(() => {
     if (!hydrated || !consent.accepted) return;

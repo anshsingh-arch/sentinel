@@ -43,7 +43,7 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
   const insets = useSafeAreaInsets();
   const { unreadAlertsCount, hapticsEnabled } = useApp();
   const { reducedMotion } = useReducedMotion();
-  const { isSmallPhone, contentMaxWidth } = useResponsive();
+  const { isSmallPhone, contentMaxWidth, horizontalPadding } = useResponsive();
 
   const [rowWidth, setRowWidth] = useState(0);
   const pillX = useRef(new Animated.Value(0)).current;
@@ -78,36 +78,39 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
     Animated.parallel([
       Animated.spring(pillX, {
         toValue: targetX,
-        tension: 185,
-        friction: 16,
+        stiffness: 240,
+        damping: 24,
+        mass: 0.9,
         useNativeDriver: true,
       }),
       Animated.sequence([
         Animated.parallel([
           Animated.timing(pillScaleX, {
-            toValue: 1.11,
-            duration: 140,
-            easing: Easing.out(Easing.ease),
+            toValue: 1.09,
+            duration: 150,
+            easing: Easing.bezier(0.22, 1, 0.36, 1),
             useNativeDriver: true,
           }),
           Animated.timing(pillScaleY, {
-            toValue: 1.18,
-            duration: 140,
-            easing: Easing.out(Easing.ease),
+            toValue: 1.14,
+            duration: 150,
+            easing: Easing.bezier(0.22, 1, 0.36, 1),
             useNativeDriver: true,
           }),
         ]),
         Animated.parallel([
           Animated.spring(pillScaleX, {
             toValue: 1,
-            tension: 210,
-            friction: 14,
+            stiffness: 260,
+            damping: 22,
+            mass: 0.85,
             useNativeDriver: true,
           }),
           Animated.spring(pillScaleY, {
             toValue: 1,
-            tension: 210,
-            friction: 14,
+            stiffness: 260,
+            damping: 22,
+            mass: 0.85,
             useNativeDriver: true,
           }),
         ]),
@@ -139,7 +142,13 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
     Platform.OS === "web" ? ({ outlineStyle: "none" } as Record<string, string>) : undefined;
 
   return (
-    <View style={[styles.tabBarAnchor, { bottom: bottomOffset }]} pointerEvents="box-none">
+    <View
+      style={[
+        styles.tabBarAnchor,
+        { bottom: bottomOffset, left: horizontalPadding, right: horizontalPadding },
+      ]}
+      pointerEvents="box-none"
+    >
       <View style={[styles.tabBarFrame, webDockGlass, { maxWidth: contentMaxWidth }]}>
         {Platform.OS === "ios" ? (
           <BlurView intensity={42} tint="dark" style={styles.backdropFill} />
@@ -253,11 +262,13 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
 }
 
 export default function TabsLayout() {
+  const { reducedMotion } = useReducedMotion();
   return (
     <Tabs
       tabBar={(props) => <SentinelTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        animation: reducedMotion ? "none" : "shift",
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

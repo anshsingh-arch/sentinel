@@ -1,3 +1,4 @@
+import React from "react";
 import { Platform, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "@/theme/tokens";
@@ -17,7 +18,7 @@ export interface WolfLogoProps {
 /**
  * Exact geometric SENTINEL wolf-head emblem matching the web platform.
  */
-export function WolfLogo({
+export const WolfLogo = React.memo(function WolfLogo({
   size = 32,
   strokeColor = colors.lime,
   strokeWidth = 1.6,
@@ -48,4 +49,4 @@ export function WolfLogo({
       </Svg>
     </View>
   );
-}
+});

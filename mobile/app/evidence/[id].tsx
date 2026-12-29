@@ -234,6 +234,7 @@ export default function EvidenceDetailScreen() {
                       title="Call 1930"
                       icon="call"
                       variant="danger"
+                      size="sm"
                       onPress={() => openExternal("tel:1930")}
                       style={styles.flexBtn}
                     />
@@ -241,6 +242,7 @@ export default function EvidenceDetailScreen() {
                       title="cybercrime.gov.in"
                       icon="globe-outline"
                       variant="secondary"
+                      size="sm"
                       onPress={() => openExternal("https://cybercrime.gov.in")}
                       style={styles.flexBtn}
                     />
@@ -422,11 +424,13 @@ const styles = StyleSheet.create({
   },
   emergencyRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.sm,
     marginTop: spacing.md,
   },
   flexBtn: {
     flex: 1,
+    minWidth: 132,
   },
   emptyBox: {
     alignItems: "center",

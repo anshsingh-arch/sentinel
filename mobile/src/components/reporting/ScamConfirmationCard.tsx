@@ -72,6 +72,7 @@ export function ScamConfirmationCard({ caseItem }: ScamConfirmationCardProps) {
             <PrimaryButton
               title="StopNCII.org"
               variant="secondary"
+              size="sm"
               icon="shield-checkmark-outline"
               onPress={() => openSupport(SEXTORTION_SUPPORT_RESOURCES[0].href)}
               style={styles.flexBtn}
@@ -79,6 +80,7 @@ export function ScamConfirmationCard({ caseItem }: ScamConfirmationCardProps) {
             <PrimaryButton
               title="Tele-MANAS 14416"
               variant="secondary"
+              size="sm"
               icon="call-outline"
               onPress={() => openSupport(SEXTORTION_SUPPORT_RESOURCES[1].href)}
               style={styles.flexBtn}
@@ -134,6 +136,7 @@ export function ScamConfirmationCard({ caseItem }: ScamConfirmationCardProps) {
             <PrimaryButton
               title="Yes — Build Packet"
               variant="danger"
+              size="sm"
               icon="document-text-outline"
               onPress={handleConfirmYes}
               style={styles.flexBtn}
@@ -142,6 +145,7 @@ export function ScamConfirmationCard({ caseItem }: ScamConfirmationCardProps) {
             <PrimaryButton
               title="No / Not sure"
               variant="secondary"
+              size="sm"
               onPress={handleConfirmNo}
               style={styles.flexBtn}
             />

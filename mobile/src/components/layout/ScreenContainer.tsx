@@ -23,10 +23,10 @@ export function ScreenContainer({
   const { horizontalPadding, contentMaxWidth } = useResponsive();
 
   const bottomPadding = includeTabClearance
-    ? TAB_BAR_HEIGHT + Math.max(insets.bottom, 12) + spacing.xxl
-    : Math.max(insets.bottom, 16) + spacing.xl;
+    ? TAB_BAR_HEIGHT + Math.max(insets.bottom, 16) + spacing.xxxl
+    : Math.max(insets.bottom, 20) + spacing.xxl;
 
-  const topPadding = Math.max(insets.top, 12) + spacing.md;
+  const topPadding = Math.max(insets.top, 16) + spacing.md;
 
   if (!scrollable) {
     return (

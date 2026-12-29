@@ -1,8 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
+import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import {
+  Animated,
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { AnalysisResultView } from "@/components/analyse/AnalysisResultView";
 import { AnalyseStatusCard } from "@/components/analyse/AnalyseStatusCard";
 import { OcrReviewSection } from "@/components/analyse/OcrReviewSection";
@@ -15,6 +26,7 @@ import { useApp } from "@/context/AppContext";
 import { ANALYSE_PRESETS, runMockAnalysis, type AnalysePreset } from "@/data/mockData";
 import { useIncomingShare } from "@/hooks/useIncomingShare";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { sendScamAlertNotification } from "@/services/alertNotifications";
 import {
   AnalyseApiError,
@@ -103,9 +115,13 @@ export default function AnalyseScreen() {
   const { apiBaseUrl, consent, ephemeralDefault, addCase, hapticsEnabled } = useApp();
   const { scaleFont } = useResponsive();
   const { isOnline, isChecking, refresh } = useNetworkStatus();
+  const { reducedMotion } = useReducedMotion();
   const { sharedPayload, clearSharedPayload } = useIncomingShare();
 
   const abortRef = useRef<AbortController | null>(null);
+  const [segWidth, setSegWidth] = useState(0);
+  const segPillX = useRef(new Animated.Value(0)).current;
+  const hasSegMeasuredRef = useRef(false);
 
   const [mode, setMode] = useState<InputMode>("paste");
   const [redactionNotice, setRedactionNotice] = useState<string | null>(null);
@@ -117,6 +133,31 @@ export default function AnalyseScreen() {
   const [ocrNotice, setOcrNotice] = useState<string | null>(null);
   const [ocrEngine, setOcrEngine] = useState<"mlkit_on_device" | "manual_review" | null>(null);
   const [ephemeral, setEphemeral] = useState<boolean>(ephemeralDefault);
+
+  const handleSegLayout = (event: LayoutChangeEvent) => {
+    const w = event.nativeEvent.layout.width;
+    if (w > 0 && Math.abs(w - segWidth) > 0.5) {
+      setSegWidth(w);
+    }
+  };
+
+  useEffect(() => {
+    if (segWidth <= 0) return;
+    const slotW = (segWidth - 8) / 2;
+    const targetX = mode === "paste" ? 0 : slotW;
+    if (!hasSegMeasuredRef.current || reducedMotion) {
+      hasSegMeasuredRef.current = true;
+      segPillX.setValue(targetX);
+      return;
+    }
+    Animated.spring(segPillX, {
+      toValue: targetX,
+      stiffness: 260,
+      damping: 28,
+      mass: 0.85,
+      useNativeDriver: true,
+    }).start();
+  }, [mode, reducedMotion, segPillX, segWidth]);
 
   const [status, setStatus] = useState<FlowStatus>("idle");
   const [errorTitle, setErrorTitle] = useState<string>("");
@@ -402,8 +443,56 @@ export default function AnalyseScreen() {
         </Text>
       </View>
 
-      {/* Segmented Mode Selector */}
-      <View style={styles.segmentWrap} accessibilityRole="tablist">
+      {/* Glossy Liquid-Glass Segmented Mode Selector */}
+      <View
+        style={[
+          styles.segmentWrap,
+          Platform.OS === "web"
+            ? ({
+                backdropFilter: "blur(18px) saturate(185%)",
+                WebkitBackdropFilter: "blur(18px) saturate(185%)",
+                boxShadow:
+                  "inset 0 1px 1px rgba(255, 255, 255, 0.36), 0 10px 24px rgba(0, 0, 0, 0.38)",
+              } as Record<string, string>)
+            : undefined,
+        ]}
+        onLayout={handleSegLayout}
+        accessibilityRole="tablist"
+      >
+        {segWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.segmentLiquidPill,
+              Platform.OS === "web"
+                ? ({
+                    backdropFilter: "blur(8px) saturate(200%)",
+                    WebkitBackdropFilter: "blur(8px) saturate(200%)",
+                    boxShadow:
+                      "inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -6px 10px rgba(195, 212, 92, 0.16), 0 6px 14px rgba(0, 0, 0, 0.32)",
+                  } as Record<string, string>)
+                : undefined,
+              {
+                width: (segWidth - 8) / 2,
+                transform: [{ translateX: segPillX }],
+              },
+            ]}
+          >
+            <LinearGradient
+              colors={[
+                "rgba(255, 255, 255, 0.30)",
+                "rgba(255, 255, 255, 0.07)",
+                "rgba(255, 140, 66, 0.24)",
+              ]}
+              locations={[0, 0.48, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={styles.fillLayer}
+            />
+            <View style={styles.pillTopSpec} />
+          </Animated.View>
+        ) : null}
+
         <Pressable
           onPress={() => {
             void triggerHaptic("selection", hapticsEnabled);
@@ -412,7 +501,10 @@ export default function AnalyseScreen() {
           accessibilityRole="tab"
           accessibilityState={{ selected: mode === "paste" }}
           accessibilityLabel="Paste or share text mode"
-          style={[styles.segmentBtn, mode === "paste" ? styles.segmentBtnActive : undefined]}
+          style={[
+            styles.segmentBtn,
+            Platform.OS === "web" ? ({ outlineStyle: "none" } as Record<string, string>) : undefined,
+          ]}
         >
           <Ionicons
             name="document-text-outline"
@@ -437,7 +529,10 @@ export default function AnalyseScreen() {
           accessibilityRole="tab"
           accessibilityState={{ selected: mode === "screenshot" }}
           accessibilityLabel="Screenshot on-device OCR mode"
-          style={[styles.segmentBtn, mode === "screenshot" ? styles.segmentBtnActive : undefined]}
+          style={[
+            styles.segmentBtn,
+            Platform.OS === "web" ? ({ outlineStyle: "none" } as Record<string, string>) : undefined,
+          ]}
         >
           <Ionicons
             name="image-outline"
@@ -660,12 +755,38 @@ const styles = StyleSheet.create({
   },
   segmentWrap: {
     flexDirection: "row",
-    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    position: "relative",
+    backgroundColor: "rgba(22, 16, 13, 0.56)",
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: "rgba(255, 255, 255, 0.22)",
     padding: 4,
-    gap: 4,
+    overflow: "hidden",
+  },
+  segmentLiquidPill: {
+    position: "absolute",
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: radii.pill,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.36)",
+  },
+  fillLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  pillTopSpec: {
+    position: "absolute",
+    top: 0,
+    left: 16,
+    right: 16,
+    height: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.78)",
   },
   segmentBtn: {
     flex: 1,
@@ -676,11 +797,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingHorizontal: spacing.sm,
-  },
-  segmentBtnActive: {
-    backgroundColor: "rgba(255, 140, 66, 0.16)",
-    borderWidth: 1,
-    borderColor: colors.orangeBorder,
+    zIndex: 1,
   },
   segmentLabel: {
     color: colors.muted,
@@ -725,8 +842,8 @@ const styles = StyleSheet.create({
     minHeight: 132,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: "rgba(12, 9, 7, 0.65)",
+    borderColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(12, 9, 7, 0.54)",
     color: colors.text,
     padding: spacing.md,
     fontSize: 14,

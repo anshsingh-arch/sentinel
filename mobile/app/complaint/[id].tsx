@@ -332,6 +332,7 @@ export default function ComplaintPacketScreen() {
                     title="Copy Narrative"
                     icon="copy-outline"
                     variant="secondary"
+                    size="sm"
                     onPress={() => void copyText("Portal narrative", packet.cybercrimeGuidance.narrativeText)}
                     style={styles.flexBtn}
                   />
@@ -339,6 +340,7 @@ export default function ComplaintPacketScreen() {
                     title="Open Portal"
                     icon="open-outline"
                     variant="secondary"
+                    size="sm"
                     onPress={() => openExternal(packet.cybercrimeGuidance.portalUrl)}
                     style={styles.flexBtn}
                   />
@@ -581,10 +583,12 @@ const styles = StyleSheet.create({
   },
   rowBtns: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.sm,
   },
   flexBtn: {
     flex: 1,
+    minWidth: 132,
   },
   platformBox: {
     padding: spacing.sm + 2,

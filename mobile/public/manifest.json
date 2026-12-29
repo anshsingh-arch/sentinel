@@ -1,0 +1,11 @@
+{
+  "name": "SENTINEL — Proactive Scam Protection",
+  "short_name": "SENTINEL",
+  "description": "AI-powered scam, romance fraud, UPI phishing, and sextortion detection for India.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0C0907",
+  "theme_color": "#0C0907",
+  "categories": ["security", "utilities"]
+}
