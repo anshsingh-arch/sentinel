@@ -1,10 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useResponsive } from "@/theme/responsive";
 import { TAB_BAR_HEIGHT, colors, radii, spacing, type IoniconsName } from "@/theme/tokens";
 import { triggerHaptic } from "@/utils/haptics";
@@ -23,25 +35,152 @@ const TAB_META: Record<string, TabMeta> = {
   settings: { label: "Settings", icon: "settings-outline", iconFocused: "settings" },
 };
 
+const ROW_PAD_H = spacing.xs + 2;
+
 type SentinelTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
 function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) {
   const insets = useSafeAreaInsets();
   const { unreadAlertsCount, hapticsEnabled } = useApp();
+  const { reducedMotion } = useReducedMotion();
   const { isSmallPhone, contentMaxWidth } = useResponsive();
+
+  const [rowWidth, setRowWidth] = useState(0);
+  const pillX = useRef(new Animated.Value(0)).current;
+  const pillScaleX = useRef(new Animated.Value(1)).current;
+  const pillScaleY = useRef(new Animated.Value(1)).current;
+  const hasPositionedRef = useRef(false);
+
+  const routeCount = Math.max(1, state.routes.length);
+  const innerWidth = Math.max(0, rowWidth - ROW_PAD_H * 2);
+  const tabWidth = innerWidth / routeCount;
+
+  const handleRowLayout = (event: LayoutChangeEvent) => {
+    const measured = event.nativeEvent.layout.width;
+    if (measured > 0 && Math.abs(measured - rowWidth) > 0.5) {
+      setRowWidth(measured);
+    }
+  };
+
+  // Elastic iPhone liquid-glass sliding pill animation matching the website header `.sl-tp` + `.go`
+  useEffect(() => {
+    if (tabWidth <= 0) return;
+    const targetX = ROW_PAD_H + state.index * tabWidth;
+
+    if (!hasPositionedRef.current || reducedMotion) {
+      hasPositionedRef.current = true;
+      pillX.setValue(targetX);
+      pillScaleX.setValue(1);
+      pillScaleY.setValue(1);
+      return;
+    }
+
+    Animated.parallel([
+      Animated.spring(pillX, {
+        toValue: targetX,
+        tension: 185,
+        friction: 16,
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(pillScaleX, {
+            toValue: 1.11,
+            duration: 140,
+            easing: Easing.out(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(pillScaleY, {
+            toValue: 1.18,
+            duration: 140,
+            easing: Easing.out(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.spring(pillScaleX, {
+            toValue: 1,
+            tension: 210,
+            friction: 14,
+            useNativeDriver: true,
+          }),
+          Animated.spring(pillScaleY, {
+            toValue: 1,
+            tension: 210,
+            friction: 14,
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    ]).start();
+  }, [pillScaleX, pillScaleY, pillX, reducedMotion, state.index, tabWidth]);
 
   const bottomOffset = Math.max(insets.bottom, 10);
 
+  const webDockGlass =
+    Platform.OS === "web"
+      ? ({
+          backdropFilter: "blur(20px) saturate(180%)",
+          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+        } as Record<string, string>)
+      : undefined;
+
+  const webPillGlass =
+    Platform.OS === "web"
+      ? ({
+          backdropFilter: "blur(8px) saturate(200%)",
+          WebkitBackdropFilter: "blur(8px) saturate(200%)",
+          boxShadow:
+            "inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -6px 10px rgba(195, 212, 92, 0.16), 0 6px 16px rgba(0, 0, 0, 0.35)",
+        } as Record<string, string>)
+      : undefined;
+
+  const webNoOutline =
+    Platform.OS === "web" ? ({ outlineStyle: "none" } as Record<string, string>) : undefined;
+
   return (
     <View style={[styles.tabBarAnchor, { bottom: bottomOffset }]} pointerEvents="box-none">
-      <View style={[styles.tabBarFrame, { maxWidth: contentMaxWidth }]}>
+      <View style={[styles.tabBarFrame, webDockGlass, { maxWidth: contentMaxWidth }]}>
         {Platform.OS === "ios" ? (
-          <BlurView intensity={38} tint="dark" style={StyleSheet.absoluteFill} />
+          <BlurView intensity={42} tint="dark" style={styles.backdropFill} />
         ) : null}
         <View style={styles.tabBarTint} pointerEvents="none" />
         <View style={styles.tabBarRim} pointerEvents="none" />
 
-        <View style={styles.tabRow}>
+        <View style={styles.tabRow} onLayout={handleRowLayout}>
+          {/* Sliding Elastic Liquid-Glass Bubble */}
+          {tabWidth > 0 ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.liquidPill,
+                webPillGlass,
+                {
+                  width: tabWidth,
+                  transform: [
+                    { translateX: pillX },
+                    { scaleX: pillScaleX },
+                    { scaleY: pillScaleY },
+                  ],
+                },
+              ]}
+            >
+              <LinearGradient
+                colors={[
+                  "rgba(255, 255, 255, 0.30)",
+                  "rgba(255, 255, 255, 0.07)",
+                  "rgba(255, 140, 66, 0.24)",
+                ]}
+                locations={[0, 0.48, 1]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={styles.pillGradient}
+              />
+              <View style={styles.pillTopSpec} />
+              <View style={styles.pillBottomLime} />
+            </Animated.View>
+          ) : null}
+
           {state.routes.map((route, index) => {
             const meta = TAB_META[route.name] ?? {
               label: route.name,
@@ -76,7 +215,7 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
                 accessibilityLabel={a11yLabel}
                 style={({ pressed }) => [
                   styles.tabButton,
-                  isFocused ? styles.tabButtonActive : undefined,
+                  webNoOutline,
                   pressed ? styles.tabPressed : undefined,
                 ]}
               >
@@ -145,12 +284,19 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: colors.borderStrong,
-    backgroundColor: Platform.OS === "ios" ? "rgba(18, 12, 10, 0.36)" : colors.tabBarBg,
+    backgroundColor: Platform.OS === "ios" ? "rgba(18, 12, 10, 0.36)" : "rgba(18, 13, 11, 0.72)",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.55,
     shadowRadius: 24,
     elevation: 16,
+  },
+  backdropFill: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   tabBarTint: {
     position: "absolute",
@@ -158,7 +304,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(16, 11, 9, 0.58)",
+    backgroundColor: "rgba(16, 11, 9, 0.48)",
   },
   tabBarRim: {
     position: "absolute",
@@ -173,7 +319,47 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.xs + 2,
+    paddingHorizontal: ROW_PAD_H,
+    position: "relative",
+  },
+  liquidPill: {
+    position: "absolute",
+    left: 0,
+    top: 6,
+    bottom: 6,
+    borderRadius: radii.pill,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.35)",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  pillGradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  pillTopSpec: {
+    position: "absolute",
+    top: 0,
+    left: 16,
+    right: 16,
+    height: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.75)",
+  },
+  pillBottomLime: {
+    position: "absolute",
+    bottom: 0,
+    left: 20,
+    right: 20,
+    height: 3,
+    borderRadius: 99,
+    backgroundColor: "rgba(195, 212, 92, 0.22)",
   },
   tabButton: {
     flex: 1,
@@ -182,14 +368,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
-  },
-  tabButtonActive: {
-    backgroundColor: "rgba(255, 140, 66, 0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 140, 66, 0.3)",
+    zIndex: 1,
   },
   tabPressed: {
-    opacity: 0.78,
+    transform: [{ scale: 0.94 }],
   },
   iconWrap: {
     position: "relative",

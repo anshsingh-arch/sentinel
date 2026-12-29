@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import { SiriEdgeGlow } from "@/components/brand/SiriEdgeGlow";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { colors, spacing } from "@/theme/tokens";
 
-const MIN_VISIBLE_MS = 950;
-const FADE_OUT_MS = 380;
+const MIN_VISIBLE_MS = 1450;
+const FADE_OUT_MS = 460;
 
 export interface SplashOverlayProps {
   ready: boolean;
@@ -109,6 +110,9 @@ export function SplashOverlay({ ready }: SplashOverlayProps) {
       style={[styles.overlay, { opacity: fadeAnim }]}
       pointerEvents={ready ? "none" : "auto"}
     >
+      {/* Siri-style glowing SENTINEL edge lights around all four screen edges */}
+      <SiriEdgeGlow active={rendered} />
+
       <View style={styles.emblemWrap}>
         {/* Ambient radial warm orange + lime glow */}
         <Svg width={240} height={240} style={styles.glowSvg}>
