@@ -37,8 +37,11 @@ const FACES: readonly [number, number, number][] = [
 ];
 
 /**
- * Exact rotating 3D geometric wolf head + 90-particle orbital ring from the original HTML,
- * optimized via ResizeObserver and IntersectionObserver so it runs at 60fps when visible.
+ * Interactive 360-degree rotating 3D geometric wolf head + 90-particle orbital ring:
+ * - Smooth continuous 360-degree Y-axis rotation
+ * - Follows cursor smoothly in yaw & pitch
+ * - Click / tap triggers a responsive, springy head nod
+ * - Eyes naturally occlude when facing away during the 360-degree spin
  */
 export function Wolf3DCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -56,6 +59,9 @@ export function Wolf3DCanvas() {
     let my = 0;
     let targetMx = 0;
     let targetMy = 0;
+    let spinYaw = 0;
+    let lastTime = performance.now();
+    let nodStartTime = -1;
     let rafId = 0;
     let visible = true;
 
@@ -75,13 +81,34 @@ export function Wolf3DCanvas() {
         if (W === 0 || H === 0) return;
       }
 
+      const dt = Math.min(0.05, Math.max(0, (t - lastTime) / 1000));
+      lastTime = t;
+
+      // Smooth cursor following
       mx += (targetMx - mx) * 0.1;
       my += (targetMy - my) * 0.1;
 
+      // Continuous silky 360-degree Y-axis rotation
+      if (!reducedMotion) {
+        spinYaw = (spinYaw + dt * 0.62) % (Math.PI * 2);
+      }
+
+      // Expressive double-nod pitch wave when clicked
+      let nodPitch = 0;
+      if (nodStartTime >= 0) {
+        const elapsed = (t - nodStartTime) / 1000;
+        if (elapsed < 0.85) {
+          const decay = Math.exp(-elapsed * 3.4);
+          nodPitch = Math.sin(elapsed * Math.PI * 4.2) * 0.44 * decay;
+        } else {
+          nodStartTime = -1;
+        }
+      }
+
       g.clearRect(0, 0, W, H);
 
-      const yaw = Math.sin(t / 2200) * 0.75 + mx * 0.8;
-      const pit = my * 0.4;
+      const yaw = spinYaw + mx * 1.15;
+      const pit = my * 0.55 + nodPitch;
       const S = Math.min(W, H) * 0.33;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
@@ -137,15 +164,21 @@ export function Wolf3DCanvas() {
           g.stroke();
         });
 
+      // Only draw glowing eyes when the wolf's face is turned toward the viewer
       for (const m of [1, -1]) {
         const p = pr([0.3 * m, -0.06, 0.68]);
-        g.shadowColor = `rgb(${PALETTE[0]})`;
-        g.shadowBlur = 18;
-        g.fillStyle = "#fff";
-        g.beginPath();
-        g.ellipse(p[0], p[1], 6, 3, -0.35 * m, 0, Math.PI * 2);
-        g.fill();
-        g.shadowBlur = 0;
+        if (p[2] > 0.15) {
+          const eyeAlpha = Math.min(1, (p[2] - 0.15) / 0.35);
+          g.save();
+          g.globalAlpha = eyeAlpha;
+          g.shadowColor = `rgb(${PALETTE[0]})`;
+          g.shadowBlur = 18;
+          g.fillStyle = "#fff";
+          g.beginPath();
+          g.ellipse(p[0], p[1], 6, 3, -0.35 * m, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        }
       }
 
       ring(false);
@@ -170,15 +203,28 @@ export function Wolf3DCanvas() {
     resize();
 
     const onPointerMove = (e: PointerEvent) => {
-      targetMx = e.clientX / window.innerWidth - 0.5;
-      targetMy = e.clientY / window.innerHeight - 0.5;
+      targetMx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+      targetMy = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+    };
+    const triggerNod = () => {
+      if (reducedMotion) return;
+      nodStartTime = performance.now();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerNod();
+      }
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    wc.addEventListener("click", triggerNod);
+    wc.addEventListener("keydown", onKeyDown);
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
         if (visible && !reducedMotion && !rafId) {
+          lastTime = performance.now();
           rafId = window.requestAnimationFrame(tick);
         }
       },
@@ -186,8 +232,7 @@ export function Wolf3DCanvas() {
     );
     io.observe(wc);
 
-    // Always draw initial static frame immediately
-    renderFrame(0);
+    renderFrame(performance.now());
     if (!reducedMotion) {
       rafId = window.requestAnimationFrame(tick);
     }
@@ -196,6 +241,8 @@ export function Wolf3DCanvas() {
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
+      wc.removeEventListener("click", triggerNod);
+      wc.removeEventListener("keydown", onKeyDown);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -204,9 +251,12 @@ export function Wolf3DCanvas() {
     <canvas
       id="wolf3d"
       ref={canvasRef}
-      role="img"
-      aria-label="Rotating 3D wolf head"
+      role="button"
+      tabIndex={0}
+      title="Click to make the wolf nod"
+      aria-label="Interactive 360-degree 3D wolf head — click to nod"
       className="sl-wolf3d"
+      style={{ cursor: "pointer" }}
     />
   );
 }

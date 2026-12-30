@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { SentinelLoaderProvider } from "@/components/brand/SentinelLoader";
 import { AppHeader } from "@/components/layout/AppHeader";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <VisitTracker />
         <SentinelLoaderProvider>
           <AppHeader />
           {children}

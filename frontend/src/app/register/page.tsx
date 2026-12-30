@@ -10,6 +10,7 @@ import { WolfLogo } from "@/components/brand/WolfLogo";
 import "@/components/landing/landing.css";
 import { sentinelApi } from "@/lib/api-client";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { trackWebUsage } from "@/lib/usage-metrics";
 
 /**
  * Dedicated full-screen standalone Registration page matching /login.
@@ -58,8 +59,10 @@ export default function RegisterPage() {
         }
         if (data.session) {
           succeeded = true;
+          trackWebUsage("signup");
           router.push("/dashboard");
         } else {
+          trackWebUsage("signup");
           setSuccessMsg(
             "Account created! Check your email inbox to confirm your address before signing in.",
           );
@@ -74,6 +77,7 @@ export default function RegisterPage() {
       );
       window.localStorage.setItem("sentinel_dev_token", res.access_token);
       succeeded = true;
+      trackWebUsage("signup");
       router.push("/dashboard");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Registration failed.");

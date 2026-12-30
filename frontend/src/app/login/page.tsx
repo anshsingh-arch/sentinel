@@ -10,6 +10,7 @@ import { WolfLogo } from "@/components/brand/WolfLogo";
 import "@/components/landing/landing.css";
 import { sentinelApi } from "@/lib/api-client";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { trackWebUsage } from "@/lib/usage-metrics";
 
 /**
  * Dedicated full-screen standalone Sign In page (no dashboard tab bar).
@@ -40,6 +41,7 @@ export default function LoginPage() {
           return;
         }
         succeeded = true;
+        trackWebUsage("visit");
         router.push("/dashboard");
         return;
       }
@@ -47,6 +49,7 @@ export default function LoginPage() {
       const res = await sentinelApi.devLogin(email, password);
       window.localStorage.setItem("sentinel_dev_token", res.access_token);
       succeeded = true;
+      trackWebUsage("visit");
       router.push("/dashboard");
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : "Sign in failed.");

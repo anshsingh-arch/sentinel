@@ -64,6 +64,15 @@ class Settings(BaseSettings):
     max_evidence_upload_bytes: int = Field(default=5_242_880, ge=1024)
     default_retention_days: int = Field(default=30, ge=1, le=365)
 
+    # Owner usage notifications (Resend API preferred on Render; SMTP fallback supported)
+    notify_email_to: str = ""
+    notify_email_from: str = "SENTINEL Metrics <onboarding@resend.dev>"
+    resend_api_key: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]

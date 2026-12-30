@@ -11,8 +11,10 @@ from pydantic import BaseModel, Field
 from app.core.config import Settings, get_settings
 from app.core.security import (
     AuthenticatedUser,
+    TokenRevocationStore,
     WSTicketStore,
     get_current_user,
+    get_token_revocation_store,
     get_ws_ticket_store,
 )
 from app.db.repository import SentinelRepository, get_repository
@@ -69,6 +71,27 @@ async def export_my_data(
         conversations=conversations,
         alerts=alerts,
     )
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_current_session(
+    user: AuthenticatedUser = Depends(get_current_user),
+    revocation_store: TokenRevocationStore = Depends(get_token_revocation_store),
+) -> Response:
+    """Immediately revoke the caller's current JWT so it cannot be reused if intercepted."""
+    revocation_store.revoke_token(user.access_token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_all_sessions(
+    user: AuthenticatedUser = Depends(get_current_user),
+    revocation_store: TokenRevocationStore = Depends(get_token_revocation_store),
+) -> Response:
+    """Revoke every previously issued JWT for this user across all phones and browsers."""
+    revocation_store.revoke_token(user.access_token)
+    revocation_store.revoke_all_for_user(user.user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

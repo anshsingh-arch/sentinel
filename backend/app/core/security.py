@@ -1,5 +1,6 @@
-"""Supabase JWT verification (JWKS / HS256), RBAC dependencies, and WS ticket store."""
+"""Supabase JWT verification (JWKS / HS256), token revocation, RBAC, and WS tickets."""
 
+import hashlib
 import secrets
 import time
 from dataclasses import dataclass
@@ -17,6 +18,52 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import SentinelAPIError
 
 _bearer_scheme = HTTPBearer(auto_error=False)
+MAX_JWT_BYTES = 8192
+
+
+class TokenRevocationStore:
+    """In-memory server-side JWT revocation store for immediate logout & sign-out-all."""
+
+    def __init__(self) -> None:
+        self._revoked_hashes: dict[str, float] = {}
+        self._user_revoked_before: dict[UUID, float] = {}
+
+    @staticmethod
+    def _token_hash(token: str) -> str:
+        return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+    def revoke_token(self, token: str, ttl_seconds: int = 86_400) -> None:
+        self._prune()
+        self._revoked_hashes[self._token_hash(token)] = time.time() + max(60, ttl_seconds)
+
+    def revoke_all_for_user(self, user_id: UUID) -> float:
+        now = time.time()
+        self._user_revoked_before[user_id] = now
+        return now
+
+    def is_revoked(self, token: str, user_id: UUID, iat: float | None) -> bool:
+        self._prune()
+        if self._token_hash(token) in self._revoked_hashes:
+            return True
+        revoked_before = self._user_revoked_before.get(user_id)
+        return revoked_before is not None and (iat is None or iat <= revoked_before)
+
+    def clear(self) -> None:
+        self._revoked_hashes.clear()
+        self._user_revoked_before.clear()
+
+    def _prune(self) -> None:
+        now = time.time()
+        expired = [k for k, exp in self._revoked_hashes.items() if exp < now]
+        for key in expired:
+            self._revoked_hashes.pop(key, None)
+
+
+_token_revocation_store = TokenRevocationStore()
+
+
+def get_token_revocation_store() -> TokenRevocationStore:
+    return _token_revocation_store
 
 
 class AuthenticatedUser(BaseModel):
@@ -38,6 +85,12 @@ class JWTVerifier:
 
     def verify(self, token: str) -> AuthenticatedUser:
         """Decode and validate a Bearer JWT; never trusts user_metadata for roles."""
+        if len(token.encode("utf-8")) > MAX_JWT_BYTES:
+            raise SentinelAPIError(
+                code="AUTH_INVALID_TOKEN",
+                message="Authentication token exceeds maximum allowed size.",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            )
         try:
             header = jwt.get_unverified_header(token)
             alg = str(header.get("alg", ""))
@@ -96,6 +149,16 @@ class JWTVerifier:
                 message="Authentication subject is not a valid UUID.",
                 status_code=status.HTTP_401_UNAUTHORIZED,
             ) from exc
+
+        # Reject tokens explicitly revoked via /auth/logout or /auth/logout-all
+        raw_iat = payload.get("iat")
+        iat_val = float(raw_iat) if isinstance(raw_iat, (int, float)) else None
+        if _token_revocation_store.is_revoked(token, user_id, iat_val):
+            raise SentinelAPIError(
+                code="AUTH_TOKEN_REVOKED",
+                message="This session has been signed out. Please sign in again.",
+                status_code=status.HTTP_401_UNAUTHORIZED,
+            )
 
         # Strictly read role from app_metadata (server-controlled), NEVER user_metadata.
         app_metadata = payload.get("app_metadata")

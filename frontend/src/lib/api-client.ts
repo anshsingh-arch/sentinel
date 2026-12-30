@@ -215,6 +215,19 @@ export const sentinelApi = {
       body: JSON.stringify(payload),
     }),
 
+  logout: () => request<void>("/api/v1/auth/logout", { method: "POST" }),
+
+  logoutAll: () => request<void>("/api/v1/auth/logout-all", { method: "POST" }),
+
+  exportMyData: () =>
+    request<{
+      exported_at: string;
+      act_reference: string;
+      profile: UserProfileResponse;
+      conversations: ConversationDetail[];
+      alerts: AlertItem[];
+    }>("/api/v1/auth/export"),
+
   deleteAccountData: () => request<void>("/api/v1/auth/me", { method: "DELETE" }),
 
   devLogin: (email: string, password: string) =>

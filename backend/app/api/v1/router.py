@@ -12,6 +12,7 @@ from app.api.v1.routes import (
     health,
     history,
     knowledge,
+    metrics,
     playbooks,
     screenshots,
     sessions,
@@ -27,6 +28,7 @@ api_v1_router.include_router(dashboard.router)
 api_v1_router.include_router(alerts.router)
 api_v1_router.include_router(evidence.router)
 api_v1_router.include_router(knowledge.router)
+api_v1_router.include_router(metrics.router)
 api_v1_router.include_router(playbooks.router)
 api_v1_router.include_router(screenshots.router)
 api_v1_router.include_router(sessions.router)

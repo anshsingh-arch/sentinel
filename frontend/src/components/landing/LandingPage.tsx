@@ -668,7 +668,9 @@ export function LandingPage() {
             Android APK
           </a>
         </p>
-        <p>© 2026 SENTINEL</p>
+        <p>
+          © 2026 SENTINEL · Built by <strong style={{ color: "var(--t)" }}>Ansh Singh</strong>
+        </p>
       </footer>
     </div>
   );
