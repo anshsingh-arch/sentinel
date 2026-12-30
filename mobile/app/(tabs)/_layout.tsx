@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { Tabs } from "expo-router";
+import { Tabs, usePathname, useRouter } from "expo-router";
 import type { ComponentProps } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing,
   type LayoutChangeEvent,
+  PanResponder,
   Platform,
   Pressable,
   StyleSheet,
@@ -261,27 +262,115 @@ function SentinelTabBar({ state, emitter, navigateToTab }: SentinelTabBarProps) 
   );
 }
 
+const TAB_ORDER = [
+  { name: "index", href: "/(tabs)" },
+  { name: "analyse", href: "/(tabs)/analyse" },
+  { name: "alerts", href: "/(tabs)/alerts" },
+  { name: "cases", href: "/(tabs)/cases" },
+  { name: "settings", href: "/(tabs)/settings" },
+] as const;
+
+function resolveTabIndex(pathname: string): number {
+  if (pathname === "/" || pathname === "/index" || pathname === "/(tabs)") return 0;
+  const idx = TAB_ORDER.findIndex(
+    (t) => t.name !== "index" && (pathname === `/${t.name}` || pathname.endsWith(`/${t.name}`)),
+  );
+  return idx >= 0 ? idx : 0;
+}
+
 export default function TabsLayout() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { hapticsEnabled } = useApp();
   const { reducedMotion } = useReducedMotion();
+
+  const currentIdxRef = useRef(0);
+  currentIdxRef.current = resolveTabIndex(pathname);
+
+  const swipeTranslateX = useRef(new Animated.Value(0)).current;
+
+  // Instagram-style iOS horizontal swipe between tabs (Home <-> Analyse <-> Alerts <-> Cases <-> Settings)
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, g) =>
+          Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 1.45,
+        onPanResponderMove: (_, g) => {
+          if (reducedMotion) return;
+          const idx = currentIdxRef.current;
+          // Extra gentle edge resistance at first/last tab
+          const atEdge = (idx === 0 && g.dx > 0) || (idx === TAB_ORDER.length - 1 && g.dx < 0);
+          const factor = atEdge ? 0.14 : 0.28;
+          const clamped = Math.max(-42, Math.min(42, g.dx * factor));
+          swipeTranslateX.setValue(clamped);
+        },
+        onPanResponderRelease: (_, g) => {
+          const idx = currentIdxRef.current;
+          const swipedLeft = g.dx < -52 || (g.vx < -0.45 && g.dx < -24);
+          const swipedRight = g.dx > 52 || (g.vx > 0.45 && g.dx > 24);
+
+          if (swipedLeft && idx < TAB_ORDER.length - 1) {
+            void triggerHaptic("selection", hapticsEnabled);
+            router.navigate(TAB_ORDER[idx + 1].href);
+          } else if (swipedRight && idx > 0) {
+            void triggerHaptic("selection", hapticsEnabled);
+            router.navigate(TAB_ORDER[idx - 1].href);
+          }
+
+          if (!reducedMotion) {
+            Animated.spring(swipeTranslateX, {
+              toValue: 0,
+              stiffness: 280,
+              damping: 26,
+              mass: 0.85,
+              useNativeDriver: true,
+            }).start();
+          } else {
+            swipeTranslateX.setValue(0);
+          }
+        },
+        onPanResponderTerminate: () => {
+          Animated.spring(swipeTranslateX, {
+            toValue: 0,
+            stiffness: 280,
+            damping: 26,
+            mass: 0.85,
+            useNativeDriver: true,
+          }).start();
+        },
+      }),
+    [hapticsEnabled, reducedMotion, router, swipeTranslateX],
+  );
+
   return (
-    <Tabs
-      tabBar={(props) => <SentinelTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-        animation: reducedMotion ? "none" : "shift",
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
+    <Animated.View
+      style={[styles.swipeShell, { transform: [{ translateX: swipeTranslateX }] }]}
+      {...panResponder.panHandlers}
     >
-      <Tabs.Screen name="index" options={{ title: "Home" }} />
-      <Tabs.Screen name="analyse" options={{ title: "Analyse" }} />
-      <Tabs.Screen name="alerts" options={{ title: "Alerts" }} />
-      <Tabs.Screen name="cases" options={{ title: "Cases" }} />
-      <Tabs.Screen name="settings" options={{ title: "Settings" }} />
-    </Tabs>
+      <Tabs
+        tabBar={(props) => <SentinelTabBar {...props} />}
+        screenOptions={{
+          headerShown: false,
+          animation: reducedMotion ? "none" : "shift",
+          sceneStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Tabs.Screen name="index" options={{ title: "Home" }} />
+        <Tabs.Screen name="analyse" options={{ title: "Analyse" }} />
+        <Tabs.Screen name="alerts" options={{ title: "Alerts" }} />
+        <Tabs.Screen name="cases" options={{ title: "Cases" }} />
+        <Tabs.Screen name="settings" options={{ title: "Settings" }} />
+      </Tabs>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  swipeShell: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
   tabBarAnchor: {
     position: "absolute",
     left: 12,

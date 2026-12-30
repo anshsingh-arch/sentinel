@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +19,10 @@ const Wolf3DCanvas = dynamic(
   () => import("@/components/visuals/Wolf3DCanvas").then((m) => m.Wolf3DCanvas),
   { ssr: false },
 );
+
+const ANDROID_APK_URL =
+  process.env.NEXT_PUBLIC_ANDROID_APK_URL?.trim() ||
+  "https://expo.dev/artifacts/eas/ReG1zgAlL-bHRQRUiNQpzVwxS20waoAzm_Bx-CZUkyM.apk";
 
 const NAV_TABS = [
   { label: "Home", href: "#top", sectionId: "top" },
@@ -376,6 +380,16 @@ export function LandingPage() {
               <Link className="sl-btn alt" href="/dashboard">
                 Explore the Platform
               </Link>
+              <a
+                className="sl-btn alt"
+                href={ANDROID_APK_URL}
+                download="SENTINEL-v1.0.0.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download size={16} aria-hidden="true" />
+                Download Android APK
+              </a>
             </div>
             <small className="sl-small">
               Understand the risk. See the evidence. Act before it&apos;s too late.
@@ -613,9 +627,21 @@ export function LandingPage() {
           <div className="sl-glass sl-final" onPointerMove={handleGlassMove}>
             <h2 className="sl-h2">Don&apos;t wait for the warning signs to become losses.</h2>
             <p>Understand suspicious behaviour before it becomes a threat.</p>
-            <Link className="sl-btn" href="/register">
-              Get Started with SENTINEL
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link className="sl-btn" href="/register">
+                Get Started with SENTINEL
+              </Link>
+              <a
+                className="sl-btn alt"
+                href={ANDROID_APK_URL}
+                download="SENTINEL-v1.0.0.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download size={16} aria-hidden="true" />
+                Download Android APK
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -633,6 +659,14 @@ export function LandingPage() {
           <Link href="/dashboard">Platform</Link>
           <a href="#capabilities">Capabilities</a>
           <a href="#security">Privacy</a>
+          <a
+            href={ANDROID_APK_URL}
+            download="SENTINEL-v1.0.0.apk"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Android APK
+          </a>
         </p>
         <p>© 2026 SENTINEL</p>
       </footer>
