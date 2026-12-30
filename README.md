@@ -9,7 +9,7 @@ Detect financial fraud, UPI traps, honey-traps, sextortion, and psychological ma
 <p>
   <a href="https://sentinel-beta-brown.vercel.app"><img src="https://img.shields.io/badge/Live_Web_App-sentinel--beta--brown.vercel.app-FF8C42?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Web App" /></a>
   <a href="https://sentinel-mobile-wine.vercel.app"><img src="https://img.shields.io/badge/Mobile_Web_PWA-sentinel--mobile--wine.vercel.app-4C5422?style=for-the-badge&logo=expo&logoColor=DCE6A6" alt="Mobile Web PWA" /></a>
-  <a href="https://expo.dev/artifacts/eas/ReG1zgAlL-bHRQRUiNQpzVwxS20waoAzm_Bx-CZUkyM.apk"><img src="https://img.shields.io/badge/Download_Android_APK-v1.0.0_(Clean_Build)-C3D45C?style=for-the-badge&logo=android&logoColor=0C0907" alt="Download Android APK" /></a>
+  <a href="https://expo.dev/artifacts/eas/x0WYDq_--iogRe8HwVye0RAuouVi5hDFjs1OrX0Td24.apk"><img src="https://img.shields.io/badge/Download_Android_APK-v1.0.0_(Clean_Build)-C3D45C?style=for-the-badge&logo=android&logoColor=0C0907" alt="Download Android APK" /></a>
 </p>
 
 <p>
@@ -20,11 +20,11 @@ Detect financial fraud, UPI traps, honey-traps, sextortion, and psychological ma
   <img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Supabase-PostgreSQL_%2B_pgvector-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/AI-Gemini_%2B_Hugging_Face-FF8C42?style=flat-square" alt="AI Stack" />
-  <img src="https://img.shields.io/badge/pytest-114_passed-22c55e?style=flat-square&logo=pytest&logoColor=white" alt="pytest 114 passed" />
+  <img src="https://img.shields.io/badge/pytest-118_passed-22c55e?style=flat-square&logo=pytest&logoColor=white" alt="pytest 114 passed" />
   <img src="https://img.shields.io/badge/Jest-16_passed-22c55e?style=flat-square&logo=jest&logoColor=white" alt="Jest 16 passed" />
 </p>
 
-[Web App](https://sentinel-beta-brown.vercel.app) · [Mobile PWA](https://sentinel-mobile-wine.vercel.app) · [Download Android APK](https://expo.dev/artifacts/eas/ReG1zgAlL-bHRQRUiNQpzVwxS20waoAzm_Bx-CZUkyM.apk) · [Swagger API Docs](https://sentinel-api-yf4c.onrender.com/docs) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Security Report](docs/SECURITY_REPORT.md)
+[Web App](https://sentinel-beta-brown.vercel.app) · [Mobile PWA](https://sentinel-mobile-wine.vercel.app) · [Download Android APK](https://expo.dev/artifacts/eas/x0WYDq_--iogRe8HwVye0RAuouVi5hDFjs1OrX0Td24.apk) · [Swagger API Docs](https://sentinel-api-yf4c.onrender.com/docs) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Security Report](docs/SECURITY_REPORT.md)
 
 </div>
 
@@ -84,7 +84,7 @@ Detect financial fraud, UPI traps, honey-traps, sextortion, and psychological ma
 | --- | --- | --- | --- |
 | **Web Application** | Vercel | [sentinel-beta-brown.vercel.app](https://sentinel-beta-brown.vercel.app) | Next.js 15 App Router, HSTS + strict CSP, live WebSocket scanner |
 | **Mobile Web / PWA** | Vercel | [sentinel-mobile-wine.vercel.app](https://sentinel-mobile-wine.vercel.app) | Installable on Android Chrome & iOS Safari via *Add to Home Screen* |
-| **Android Native App (`.apk`)** | Expo EAS | [**Download SENTINEL v1.0.0 (.apk)**](https://expo.dev/artifacts/eas/ReG1zgAlL-bHRQRUiNQpzVwxS20waoAzm_Bx-CZUkyM.apk) | Clean sideload-safe build (Play Protect friendly), Expo SDK 58 |
+| **Android Native App (`.apk`)** | Expo EAS | [**Download SENTINEL v1.0.0 (.apk)**](https://expo.dev/artifacts/eas/x0WYDq_--iogRe8HwVye0RAuouVi5hDFjs1OrX0Td24.apk) | Clean sideload-safe build (Play Protect friendly), Expo SDK 58 |
 | **REST & WebSocket API** | Render (Docker) | [sentinel-api-yf4c.onrender.com](https://sentinel-api-yf4c.onrender.com) | FastAPI + Hybrid AI + Tesseract OCR (`eng` / `hin` / `kan`) |
 | **Interactive API Docs** | Render (Swagger) | [/docs](https://sentinel-api-yf4c.onrender.com/docs) | Typed OpenAPI 3 specification |
 | **Database, Auth & Storage** | Supabase (`ap-south-1`) | PostgreSQL + `pgvector` | 14/14 tables with RLS, private `evidence` storage bucket |
@@ -155,7 +155,7 @@ flowchart LR
 
 | Check | Result |
 | --- | --- |
-| Backend test suite (`pytest`) | **114 passed, 0 failed** (includes 220-conversation multilingual red-team suite) |
+| Backend test suite (`pytest`) | **118 passed, 0 failed** (includes 220-conversation multilingual red-team suite) |
 | Mobile unit tests (`jest`) | **16 passed, 0 failed** (5 suites: PII redaction, financial risk, rolling monitor, complaint packet, privacy telemetry) |
 | Backend static typing (`mypy app --strict`) | **0 issues** |
 | Backend linting (`ruff check`) | **0 errors** |

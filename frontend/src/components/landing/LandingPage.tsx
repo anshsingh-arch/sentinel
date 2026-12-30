@@ -22,7 +22,7 @@ const Wolf3DCanvas = dynamic(
 
 const ANDROID_APK_URL =
   process.env.NEXT_PUBLIC_ANDROID_APK_URL?.trim() ||
-  "https://expo.dev/artifacts/eas/ReG1zgAlL-bHRQRUiNQpzVwxS20waoAzm_Bx-CZUkyM.apk";
+  "https://expo.dev/artifacts/eas/x0WYDq_--iogRe8HwVye0RAuouVi5hDFjs1OrX0Td24.apk";
 
 const NAV_TABS = [
   { label: "Home", href: "#top", sectionId: "top" },
