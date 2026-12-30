@@ -4,25 +4,25 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-nati
 import { InteractiveWolf3D, type WolfThreatMood } from "@/components/brand/InteractiveWolf3D";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import { ScreenContainer } from "@/components/layout/ScreenContainer";
-import { EvidenceChip } from "@/components/ui/EvidenceChip";
 import { FadeInSlide } from "@/components/ui/FadeInSlide";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { useApp } from "@/context/AppContext";
-import { useMonitor } from "@/context/MonitorContext";
 import { useResponsive } from "@/theme/responsive";
 import { colors, radii, spacing } from "@/theme/tokens";
 import { triggerHaptic } from "@/utils/haptics";
 
 /**
- * Minimalistic, iOS-inspired Home screen anchored by the interactive 3D Wolf Shield,
- * a compact 3-action control dock, and clean recent scan rows.
+ * Clean, minimalistic iOS-style Home screen:
+ * - Minimal top bar with brand lockup & 1-tap Interactive Tutorial button
+ * - Focal 360° Interactive Nodding Wolf Hero Card
+ * - Compact 3-tile quick dock (UPI Check · Tutorial · 1930 Help)
+ * - Real user scans only (zero mock data; clean empty state when fresh)
  */
 export default function HomeScreen() {
   const router = useRouter();
-  const { cases, unreadAlertsCount, ephemeralDefault, hapticsEnabled } = useApp();
-  const { enabled: monitorEnabled, paused: monitorPaused } = useMonitor();
+  const { cases, unreadAlertsCount, hapticsEnabled } = useApp();
   const { scaleFont } = useResponsive();
 
   const highRiskCount = cases.filter((c) => c.riskLevel === "HIGH").length;
@@ -32,7 +32,9 @@ export default function HomeScreen() {
   const statusHeadline =
     unreadAlertsCount > 0
       ? `${unreadAlertsCount} open warning${unreadAlertsCount === 1 ? "" : "s"}`
-      : "All clear · Shield active";
+      : cases.length > 0
+        ? `${cases.length} scan${cases.length === 1 ? "" : "s"} saved · Shield active`
+        : "Shield active · Ready to scan";
 
   const dialHelpline = () => {
     void triggerHaptic("warning", hapticsEnabled);
@@ -51,16 +53,27 @@ export default function HomeScreen() {
             <WolfLogo size={26} />
             <Text style={styles.wordmark}>SENTINEL</Text>
           </View>
-          <EvidenceChip
-            label={ephemeralDefault ? "Ephemeral" : "Protected"}
-            tone={ephemeralDefault ? "orange" : "lime"}
-            icon={ephemeralDefault ? "eye-off-outline" : "shield-checkmark-outline"}
-          />
+          <Pressable
+            onPress={() => {
+              void triggerHaptic("light", hapticsEnabled);
+              router.push("/onboarding");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Open interactive tutorial"
+            style={({ pressed }) => [
+              styles.guidePill,
+              webNoOutline,
+              pressed ? styles.pressed : undefined,
+            ]}
+          >
+            <Ionicons name="sparkles-outline" size={14} color={colors.lime} />
+            <Text style={styles.guidePillText}>Guide</Text>
+          </Pressable>
         </View>
       </FadeInSlide>
 
-      {/* Focal Interactive 3D Wolf Hero Card */}
-      <FadeInSlide delayMs={50}>
+      {/* Focal Interactive 360° Nodding Wolf Hero Card */}
+      <FadeInSlide delayMs={40}>
         <GlassCard
           variant="elevated"
           accentGlow={wolfMood === "calm" ? "lime" : "orange"}
@@ -69,9 +82,8 @@ export default function HomeScreen() {
           <View style={styles.heroCenter}>
             <InteractiveWolf3D
               mood={wolfMood}
-              size={172}
-              onPress={() => router.navigate("/(tabs)/analyse")}
-              hintText="Drag to rotate · Tap to scan"
+              size={180}
+              hintText="Drag 360° · Tap to nod"
             />
 
             <Text
@@ -83,70 +95,32 @@ export default function HomeScreen() {
             <Text style={styles.heroSubtitle}>{statusHeadline}</Text>
           </View>
 
-          {/* Compact interactive 3-metric hairline bar */}
-          <View style={styles.metricsRow}>
-            <Pressable
-              onPress={() => {
-                void triggerHaptic("selection", hapticsEnabled);
-                router.navigate("/(tabs)/cases");
-              }}
-              style={[styles.metricBox, webNoOutline]}
-              accessibilityRole="button"
-              accessibilityLabel={`${cases.length} total scans`}
-            >
-              <Text style={styles.metricValue}>{cases.length}</Text>
-              <Text style={styles.metricLabel}>Scans</Text>
-            </Pressable>
-            <View style={styles.metricDivider} />
-            <Pressable
-              onPress={() => {
-                void triggerHaptic("selection", hapticsEnabled);
-                router.navigate("/(tabs)/alerts");
-              }}
-              style={[styles.metricBox, webNoOutline]}
-              accessibilityRole="button"
-              accessibilityLabel={`${unreadAlertsCount} open alerts`}
-            >
-              <Text style={[styles.metricValue, { color: colors.orange }]}>
-                {unreadAlertsCount}
-              </Text>
-              <Text style={styles.metricLabel}>Alerts</Text>
-            </Pressable>
-            <View style={styles.metricDivider} />
-            <Pressable
-              onPress={() => {
-                void triggerHaptic("selection", hapticsEnabled);
-                router.navigate("/(tabs)/alerts");
-              }}
-              style={[styles.metricBox, webNoOutline]}
-              accessibilityRole="button"
-              accessibilityLabel={`${highRiskCount} high risk cases`}
-            >
-              <Text style={[styles.metricValue, { color: colors.danger }]}>{highRiskCount}</Text>
-              <Text style={styles.metricLabel}>High Risk</Text>
-            </Pressable>
+          <View style={styles.heroCtaWrap}>
+            <PrimaryButton
+              title="Analyse a Conversation"
+              icon="scan"
+              size="lg"
+              fullWidth
+              onPress={() => router.navigate("/(tabs)/analyse")}
+              accessibilityHint="Opens the conversation scanner"
+            />
           </View>
-
-          <PrimaryButton
-            title="Analyse a Conversation"
-            icon="scan"
-            size="lg"
-            fullWidth
-            onPress={() => router.navigate("/(tabs)/analyse")}
-            accessibilityHint="Opens the conversation scanner"
-          />
         </GlassCard>
       </FadeInSlide>
 
-      {/* Minimal iOS Control-Center 3-Action Dock */}
-      <FadeInSlide delayMs={100}>
+      {/* Minimal 3-Tile iOS Quick Dock */}
+      <FadeInSlide delayMs={80}>
         <View style={styles.dockRow}>
           <Pressable
             onPress={() => {
               void triggerHaptic("light", hapticsEnabled);
               router.push("/check-pay");
             }}
-            style={({ pressed }) => [styles.dockTile, webNoOutline, pressed ? styles.pressed : undefined]}
+            style={({ pressed }) => [
+              styles.dockTile,
+              webNoOutline,
+              pressed ? styles.pressed : undefined,
+            ]}
             accessibilityRole="button"
             accessibilityLabel="Check before you pay"
           >
@@ -161,32 +135,31 @@ export default function HomeScreen() {
           <Pressable
             onPress={() => {
               void triggerHaptic("light", hapticsEnabled);
-              router.push("/monitor");
+              router.push("/onboarding");
             }}
-            style={({ pressed }) => [styles.dockTile, webNoOutline, pressed ? styles.pressed : undefined]}
+            style={({ pressed }) => [
+              styles.dockTile,
+              webNoOutline,
+              pressed ? styles.pressed : undefined,
+            ]}
             accessibilityRole="button"
-            accessibilityLabel="Opt-in notification monitor"
+            accessibilityLabel="Interactive tutorial"
           >
-            <View
-              style={[
-                styles.dockIcon,
-                { backgroundColor: monitorEnabled ? colors.orangeSoft : "rgba(255,255,255,0.06)" },
-              ]}
-            >
-              <Ionicons
-                name={monitorEnabled && !monitorPaused ? "radio-outline" : "notifications-off-outline"}
-                size={19}
-                color={monitorEnabled ? (monitorPaused ? colors.orange : colors.lime) : colors.muted}
-              />
+            <View style={[styles.dockIcon, { backgroundColor: colors.orangeSoft }]}>
+              <Ionicons name="compass-outline" size={19} color={colors.orange} />
             </View>
             <Text style={styles.dockLabel} numberOfLines={1}>
-              {monitorEnabled ? (monitorPaused ? "Paused" : "Monitor On") : "Monitor"}
+              Tutorial
             </Text>
           </Pressable>
 
           <Pressable
             onPress={dialHelpline}
-            style={({ pressed }) => [styles.dockTile, webNoOutline, pressed ? styles.pressed : undefined]}
+            style={({ pressed }) => [
+              styles.dockTile,
+              webNoOutline,
+              pressed ? styles.pressed : undefined,
+            ]}
             accessibilityRole="button"
             accessibilityLabel="Call 1930 India cybercrime helpline"
           >
@@ -200,58 +173,77 @@ export default function HomeScreen() {
         </View>
       </FadeInSlide>
 
-      {/* Minimal Recent Scans */}
-      <FadeInSlide delayMs={150}>
+      {/* Real User Scans Only (Zero Mock Data) */}
+      <FadeInSlide delayMs={120}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle} accessibilityRole="header">
-            Recent Scans
+            Your Scans
           </Text>
-          <Pressable
-            onPress={() => {
-              void triggerHaptic("light", hapticsEnabled);
-              router.navigate("/(tabs)/cases");
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="View all cases"
-          >
-            <Text style={styles.sectionLink}>See all</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.list}>
-          {cases.slice(0, 3).map((item) => (
+          {cases.length > 0 ? (
             <Pressable
-              key={item.id}
               onPress={() => {
                 void triggerHaptic("light", hapticsEnabled);
-                router.push(`/evidence/${item.id}` as "/evidence/[id]");
+                router.navigate("/(tabs)/cases");
               }}
+              hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title}, ${item.riskLevel} risk, score ${item.riskScore}`}
-              style={({ pressed }) => [webNoOutline, pressed ? styles.pressed : undefined]}
+              accessibilityLabel="View all cases"
             >
-              <GlassCard padding="sm">
-                <View style={styles.compactRow}>
-                  <View style={styles.compactCopy}>
-                    <View style={styles.compactTop}>
-                      <RiskBadge level={item.riskLevel} score={item.riskScore} size="sm" />
-                      <Text style={styles.caseTime}>{item.createdAt}</Text>
-                    </View>
-                    <Text style={styles.caseTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.caseMeta} numberOfLines={1}>
-                      {item.category} · {item.stage}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
-                </View>
-              </GlassCard>
+              <Text style={styles.sectionLink}>See all ({cases.length})</Text>
             </Pressable>
-          ))}
+          ) : null}
         </View>
+
+        {cases.length === 0 ? (
+          <GlassCard padding="md">
+            <View style={styles.emptyBox}>
+              <Ionicons name="shield-checkmark-outline" size={26} color={colors.lime} />
+              <Text style={styles.emptyTitle}>No scans yet</Text>
+              <Text style={styles.emptyDesc}>
+                Swipe right to Analyse or tap the button above to check a suspicious chat or
+                screenshot. Only your own scans are stored here.
+              </Text>
+            </View>
+          </GlassCard>
+        ) : (
+          <View style={styles.list}>
+            {cases.slice(0, 3).map((item) => (
+              <Pressable
+                key={item.id}
+                onPress={() => {
+                  void triggerHaptic("light", hapticsEnabled);
+                  router.push(`/evidence/${item.id}` as "/evidence/[id]");
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title}, ${item.riskLevel} risk, score ${item.riskScore}`}
+                style={({ pressed }) => [webNoOutline, pressed ? styles.pressed : undefined]}
+              >
+                <GlassCard padding="sm">
+                  <View style={styles.compactRow}>
+                    <View style={styles.compactCopy}>
+                      <View style={styles.compactTop}>
+                        <RiskBadge level={item.riskLevel} score={item.riskScore} size="sm" />
+                        <Text style={styles.caseTime}>{item.createdAt}</Text>
+                      </View>
+                      <Text style={styles.caseTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.caseMeta} numberOfLines={1}>
+                        {item.category} · {item.stage}
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+                  </View>
+                </GlassCard>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </FadeInSlide>
+
+      <Text style={styles.footerCredit}>
+        © 2026 SENTINEL · Built by <Text style={styles.footerAuthor}>Ansh Singh</Text>
+      </Text>
     </ScreenContainer>
   );
 }
@@ -274,6 +266,22 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 3.2,
   },
+  guidePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.limeBorder,
+    backgroundColor: colors.limeSoft,
+  },
+  guidePillText: {
+    color: colors.mint,
+    fontSize: 12,
+    fontWeight: "700",
+  },
   heroCenter: {
     alignItems: "center",
     gap: spacing.xs,
@@ -294,36 +302,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: "center",
   },
-  metricsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginVertical: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: "rgba(12, 9, 7, 0.48)",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  metricBox: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-  },
-  metricValue: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  metricLabel: {
-    color: colors.muted,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  metricDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: colors.border,
+  heroCtaWrap: {
+    marginTop: spacing.lg,
   },
   dockRow: {
     flexDirection: "row",
@@ -369,6 +349,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  emptyBox: {
+    alignItems: "center",
+    gap: spacing.xs + 2,
+    paddingVertical: spacing.sm,
+  },
+  emptyTitle: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  emptyDesc: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: "center",
+  },
   list: {
     gap: spacing.sm + 2,
   },
@@ -405,5 +401,15 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.84,
     transform: [{ scale: 0.98 }],
+  },
+  footerCredit: {
+    color: colors.subtle,
+    fontSize: 11,
+    textAlign: "center",
+    marginTop: spacing.xs,
+  },
+  footerAuthor: {
+    color: colors.lime,
+    fontWeight: "600",
   },
 });

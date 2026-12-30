@@ -21,7 +21,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 configureNotificationHandler();
 
 function RootNavigator() {
-  const { hydrated, consent, auth } = useApp();
+  const { hydrated, consent, auth, hasCompletedOnboarding } = useApp();
   const segments = useSegments();
   const router = useRouter();
 
@@ -53,10 +53,14 @@ function RootNavigator() {
       router.replace("/consent");
       return;
     }
+    if (!hasCompletedOnboarding) {
+      router.replace("/onboarding");
+      return;
+    }
     if (top === "auth") {
       router.replace("/(tabs)");
     }
-  }, [auth.mode, consent.accepted, hydrated, router, segments]);
+  }, [auth.mode, consent.accepted, hasCompletedOnboarding, hydrated, router, segments]);
 
   useEffect(() => {
     if (!hydrated || !consent.accepted) return;

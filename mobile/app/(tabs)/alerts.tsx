@@ -9,7 +9,6 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { useApp } from "@/context/AppContext";
-import { sendScamAlertNotification } from "@/services/alertNotifications";
 import { useResponsive } from "@/theme/responsive";
 import { colors, radii, spacing } from "@/theme/tokens";
 import { triggerHaptic } from "@/utils/haptics";
@@ -28,7 +27,6 @@ export default function AlertsScreen() {
   const { alerts, unreadAlertsCount, updateAlertStatus, hapticsEnabled } = useApp();
   const { scaleFont } = useResponsive();
   const [filter, setFilter] = useState<AlertFilter>("ALL");
-  const [testNotice, setTestNotice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return alerts.filter((alert) => {
@@ -67,47 +65,14 @@ export default function AlertsScreen() {
         ))}
       </View>
 
-      <View style={styles.quickRow}>
-        <PrimaryButton
-          title="Check Before You Pay"
-          icon="cash-outline"
-          variant="secondary"
-          size="sm"
-          onPress={() => router.push("/check-pay")}
-          style={styles.quickPrimaryBtn}
-        />
-        <PrimaryButton
-          title="Test Alert"
-          icon="notifications-outline"
-          variant="ghost"
-          size="sm"
-          onPress={() => {
-            const first = alerts[0];
-            void sendScamAlertNotification({
-              caseId: first?.caseId ?? "case-romance-86",
-              riskLevel: "HIGH",
-              riskScore: first?.riskScore ?? 86,
-              category: first?.category ?? "Romance Scam",
-              topReason: first?.title ?? "High-risk escalation detected.",
-              signalCount: 3,
-              forceTest: true,
-            }).then((res) => {
-              setTestNotice(
-                res.sent
-                  ? "High-priority notification sent! Tap it to open Evidence."
-                  : res.reason ?? "Could not send notification.",
-              );
-            });
-          }}
-        />
-      </View>
-
-      {testNotice ? (
-        <View style={styles.noticeBox}>
-          <Ionicons name="information-circle-outline" size={15} color={colors.lime} />
-          <Text style={styles.noticeText}>{testNotice}</Text>
-        </View>
-      ) : null}
+      <PrimaryButton
+        title="Check Before You Pay (UPI / Link)"
+        icon="cash-outline"
+        variant="secondary"
+        size="md"
+        fullWidth
+        onPress={() => router.push("/check-pay")}
+      />
 
       {filtered.length === 0 ? (
         <GlassCard padding="lg">

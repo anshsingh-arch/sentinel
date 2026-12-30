@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AppState, Platform, StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { colors } from "@/theme/tokens";
@@ -86,7 +86,10 @@ function WebFloatingThread({ reducedMotion }: { reducedMotion: boolean }) {
         gr.addColorStop(0, `rgba(${edge},0)`);
         gr.addColorStop(pxRatio * 0.5, `rgba(${edge},${al * 0.72})`);
         gr.addColorStop(pxRatio, `rgba(${core},${Math.min(1, al * 1.38)})`);
-        gr.addColorStop(Math.min(0.98, pxRatio + (1 - pxRatio) * 0.45), `rgba(${edge},${al * 0.9})`);
+        gr.addColorStop(
+          Math.min(0.98, pxRatio + (1 - pxRatio) * 0.45),
+          `rgba(${edge},${al * 0.9})`,
+        );
         gr.addColorStop(1, `rgba(${core},0)`);
         return gr;
       };
@@ -186,117 +189,152 @@ function WebFloatingThread({ reducedMotion }: { reducedMotion: boolean }) {
   });
 }
 
-/**
- * Native iOS / Android GPU-composited flowing warm-orange + olive-lime ribbon weave.
- */
-function NativeFloatingThread({ reducedMotion }: { reducedMotion: boolean }) {
-  const driftA = useRef(new Animated.Value(0)).current;
-  const driftB = useRef(new Animated.Value(0)).current;
+// Native 3D thread parameters — identical converging perspective math to the website's HeroFlowCanvas
+const NATIVE_W = 400;
+const NATIVE_H = 840;
+const NATIVE_STRANDS = 26;
+const NATIVE_SEGMENTS = 14;
 
-  useEffect(() => {
-    if (reducedMotion) {
-      driftA.setValue(0);
-      driftB.setValue(0);
-      return;
+interface NativeThreadFrame {
+  px: number;
+  py: number;
+  strands: { d: string; isLime: boolean; strokeWidth: number; opacity: number }[];
+  sparks: { cx: number; cy: number; r: number; fill: string }[];
+}
+
+function buildNativeThreadFrame(tMs: number): NativeThreadFrame {
+  const px = NATIVE_W * (0.5 + 0.14 * Math.sin(tMs / 4400));
+  const py = NATIVE_H * (0.43 + 0.08 * Math.cos(tMs / 5200));
+  const timePhase = tMs / 5200;
+  const wavePhase = tMs / 1100;
+
+  const strands: NativeThreadFrame["strands"] = [];
+  const sparks: NativeThreadFrame["sparks"] = [];
+
+  for (let i = 0; i < NATIVE_STRANDS; i++) {
+    const a = i * 2.39996 + timePhase;
+    const R = NATIVE_H * (0.16 + (0.22 * ((i * 19) % NATIVE_STRANDS)) / NATIVE_STRANDS);
+    const isLime = i % 2 === 0;
+
+    const r7 = R * 0.585662;
+    const z7 = Math.sin(a + 1.26) * r7;
+    const depth = 600 / (600 + z7);
+    const opacity = depth < 0.88 ? 0.28 : depth < 1.08 ? 0.52 : 0.78;
+    const strokeWidth = Math.max(0.75, depth * depth * 0.95);
+
+    let d = "";
+    for (let j = -NATIVE_SEGMENTS; j <= NATIVE_SEGMENTS; j++) {
+      const u = j / NATIVE_SEGMENTS;
+      const absU = Math.abs(u);
+      const r = R * absU * Math.sqrt(absU);
+      const q = a + u * 1.75;
+      const z = Math.sin(q) * r;
+      const s = 600 / (600 + z);
+      const x = px + u * (u < 0 ? px : NATIVE_W - px) * s;
+      const y = py + (Math.cos(q) * r + Math.sin(wavePhase + i + u * 3.8) * 7 * absU) * s;
+      d += j === -NATIVE_SEGMENTS ? `M${x.toFixed(1)} ${y.toFixed(1)}` : `L${x.toFixed(1)} ${y.toFixed(1)}`;
     }
 
-    const loopA = Animated.loop(
-      Animated.sequence([
-        Animated.timing(driftA, {
-          toValue: 1,
-          duration: 5200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(driftA, {
-          toValue: 0,
-          duration: 5200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    const loopB = Animated.loop(
-      Animated.sequence([
-        Animated.timing(driftB, {
-          toValue: 1,
-          duration: 6400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(driftB, {
-          toValue: 0,
-          duration: 6400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loopA.start();
-    loopB.start();
-    return () => {
-      loopA.stop();
-      loopB.stop();
-    };
-  }, [driftA, driftB, reducedMotion]);
+    strands.push({ d, isLime, strokeWidth, opacity });
 
-  const translateYA = driftA.interpolate({ inputRange: [0, 1], outputRange: [-18, 18] });
-  const translateYB = driftB.interpolate({ inputRange: [0, 1], outputRange: [16, -16] });
+    // Glowing travelling spark particle along every 3rd strand
+    if (i % 3 === 0) {
+      const u = ((tMs / 2800 + i * 0.173) % 2) - 1;
+      const absU = Math.abs(u);
+      const r = R * absU * Math.sqrt(absU);
+      const q = a + u * 1.75;
+      const z = Math.sin(q) * r;
+      const s = 600 / (600 + z);
+      const cx = px + u * (u < 0 ? px : NATIVE_W - px) * s;
+      const cy = py + (Math.cos(q) * r + Math.sin(wavePhase + i + u * 3.8) * 7 * absU) * s;
+      sparks.push({
+        cx,
+        cy,
+        r: Math.max(1.2, 1.85 * s),
+        fill: i % 6 === 0 ? colors.orange : colors.lime,
+      });
+    }
+  }
+
+  return { px, py, strands, sparks };
+}
+
+/**
+ * Native iOS / Android real-time 3D perspective floating thread reproducing the website's
+ * converging warm-orange + olive-lime ribbon weave with smooth 30fps native cadence & AppState pause.
+ */
+function NativeFloatingThread({ reducedMotion }: { reducedMotion: boolean }) {
+  const [tickMs, setTickMs] = useState(0);
+  const startRef = useRef(Date.now());
+  const activeRef = useRef(true);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      activeRef.current = state === "active";
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    // 33ms (~30fps) keeps the 3D ribbon silky smooth while leaving ample headroom for keyboard/inputs
+    const id = setInterval(() => {
+      if (!activeRef.current) return;
+      setTickMs(Date.now() - startRef.current);
+    }, 33);
+    return () => clearInterval(id);
+  }, [reducedMotion]);
+
+  const frame = useMemo(() => buildNativeThreadFrame(tickMs), [tickMs]);
 
   return (
     <View style={styles.nativeWrap} pointerEvents="none" aria-hidden>
-      <Animated.View
-        style={[
-          styles.nativeLayer,
-          reducedMotion ? undefined : { transform: [{ translateY: translateYA }] },
-        ]}
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${NATIVE_W} ${NATIVE_H}`}
+        preserveAspectRatio="xMidYMid slice"
       >
-        <Svg width="100%" height="100%" viewBox="0 0 400 840" preserveAspectRatio="xMidYMid slice">
-          <Defs>
-            <LinearGradient id="threadOrange" x1="0%" y1="50%" x2="100%" y2="50%">
-              <Stop offset="0%" stopColor={colors.lime} stopOpacity="0" />
-              <Stop offset="30%" stopColor={colors.lime} stopOpacity="0.45" />
-              <Stop offset="55%" stopColor={colors.orange} stopOpacity="0.85" />
-              <Stop offset="85%" stopColor={colors.lime} stopOpacity="0.45" />
-              <Stop offset="100%" stopColor={colors.orange} stopOpacity="0" />
-            </LinearGradient>
-            <RadialGradient id="threadFocal" cx="50%" cy="42%" r="28%">
-              <Stop offset="0%" stopColor="#FFEEDA" stopOpacity="0.6" />
-              <Stop offset="35%" stopColor={colors.orange} stopOpacity="0.32" />
-              <Stop offset="70%" stopColor={colors.lime} stopOpacity="0.1" />
-              <Stop offset="100%" stopColor={colors.bg} stopOpacity="0" />
-            </RadialGradient>
-          </Defs>
-          <Circle cx="200" cy="350" r="110" fill="url(#threadFocal)" />
-          <Path d="M-20 260 C 90 190, 210 420, 420 290" stroke="url(#threadOrange)" strokeWidth="2.2" fill="none" />
-          <Path d="M-20 330 C 120 250, 220 460, 420 340" stroke="url(#threadOrange)" strokeWidth="1.5" fill="none" opacity="0.8" />
-          <Path d="M-20 410 C 110 300, 240 490, 420 370" stroke="url(#threadOrange)" strokeWidth="1.2" fill="none" opacity="0.65" />
-          <Circle cx="136" cy="306" r="2.6" fill={colors.orange} />
-          <Circle cx="272" cy="364" r="2.2" fill={colors.lime} />
-        </Svg>
-      </Animated.View>
+        <Defs>
+          <LinearGradient id="ntOrange" x1="0%" y1="50%" x2="100%" y2="50%">
+            <Stop offset="0%" stopColor={colors.lime} stopOpacity="0" />
+            <Stop offset="26%" stopColor={colors.lime} stopOpacity="0.65" />
+            <Stop offset="50%" stopColor={colors.orange} stopOpacity="1" />
+            <Stop offset="76%" stopColor={colors.lime} stopOpacity="0.72" />
+            <Stop offset="100%" stopColor={colors.orange} stopOpacity="0" />
+          </LinearGradient>
+          <LinearGradient id="ntLime" x1="0%" y1="50%" x2="100%" y2="50%">
+            <Stop offset="0%" stopColor={colors.orange} stopOpacity="0" />
+            <Stop offset="26%" stopColor={colors.orange} stopOpacity="0.62" />
+            <Stop offset="50%" stopColor={colors.lime} stopOpacity="1" />
+            <Stop offset="76%" stopColor={colors.orange} stopOpacity="0.68" />
+            <Stop offset="100%" stopColor={colors.lime} stopOpacity="0" />
+          </LinearGradient>
+          <RadialGradient id="ntFocal" cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor="#FFEEDA" stopOpacity="0.92" />
+            <Stop offset="22%" stopColor={colors.orange} stopOpacity="0.54" />
+            <Stop offset="54%" stopColor={colors.lime} stopOpacity="0.16" />
+            <Stop offset="100%" stopColor={colors.bg} stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
 
-      <Animated.View
-        style={[
-          styles.nativeLayer,
-          reducedMotion ? undefined : { transform: [{ translateY: translateYB }] },
-        ]}
-      >
-        <Svg width="100%" height="100%" viewBox="0 0 400 840" preserveAspectRatio="xMidYMid slice">
-          <Defs>
-            <LinearGradient id="threadLime" x1="0%" y1="50%" x2="100%" y2="50%">
-              <Stop offset="0%" stopColor={colors.orange} stopOpacity="0" />
-              <Stop offset="35%" stopColor={colors.orange} stopOpacity="0.4" />
-              <Stop offset="60%" stopColor={colors.lime} stopOpacity="0.82" />
-              <Stop offset="100%" stopColor={colors.lime} stopOpacity="0" />
-            </LinearGradient>
-          </Defs>
-          <Path d="M-20 450 C 130 520, 210 260, 420 390" stroke="url(#threadLime)" strokeWidth="2.0" fill="none" />
-          <Path d="M-20 500 C 140 540, 230 300, 420 440" stroke="url(#threadLime)" strokeWidth="1.3" fill="none" opacity="0.72" />
-          <Circle cx="218" cy="378" r="2.5" fill={colors.lime} />
-          <Circle cx="308" cy="402" r="2.0" fill={colors.orange} />
-        </Svg>
-      </Animated.View>
+        {frame.strands.map((st, idx) => (
+          <Path
+            key={idx}
+            d={st.d}
+            stroke={st.isLime ? "url(#ntLime)" : "url(#ntOrange)"}
+            strokeWidth={st.strokeWidth}
+            strokeOpacity={st.opacity}
+            fill="none"
+          />
+        ))}
+
+        {frame.sparks.map((sp, idx) => (
+          <Circle key={idx} cx={sp.cx} cy={sp.cy} r={sp.r} fill={sp.fill} opacity={0.9} />
+        ))}
+
+        <Circle cx={frame.px} cy={frame.py} r={96} fill="url(#ntFocal)" />
+      </Svg>
     </View>
   );
 }
@@ -304,13 +342,13 @@ function NativeFloatingThread({ reducedMotion }: { reducedMotion: boolean }) {
 /**
  * Full-screen SENTINEL floating thread background matching the website's HeroFlowCanvas.
  */
-export function FloatingThreadCanvas() {
+export const FloatingThreadCanvas = React.memo(function FloatingThreadCanvas() {
   const { reducedMotion } = useReducedMotion();
   if (Platform.OS === "web") {
     return <WebFloatingThread reducedMotion={reducedMotion} />;
   }
   return <NativeFloatingThread reducedMotion={reducedMotion} />;
-}
+});
 
 const styles = StyleSheet.create({
   nativeWrap: {
@@ -320,12 +358,5 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     overflow: "hidden",
-  },
-  nativeLayer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
 });

@@ -157,9 +157,9 @@ export async function verifyPhoneOtp(phoneInput: string, token: string): Promise
   };
 }
 
-export async function signOutSupabase(): Promise<void> {
+export async function signOutSupabase(scope: "local" | "global" = "local"): Promise<void> {
   try {
-    await getSupabaseClient().auth.signOut();
+    await getSupabaseClient().auth.signOut({ scope });
   } catch {
     // Ignore offline sign-out failures.
   }

@@ -10,40 +10,41 @@ export interface SiriEdgeGlowProps {
 }
 
 /**
- * Siri / Apple Intelligence–inspired glowing light ribbons flowing around all four
- * edges of the screen using SENTINEL's palette (warm orange, olive-lime, soft mint).
- * GPU-composited (`transform` + `opacity`) and respects Reduce Motion.
+ * True iOS 18 Siri / Apple Intelligence–style continuous perimeter glow:
+ * A large multi-stop luminous ribbon rotates smoothly around the full rounded
+ * screen perimeter behind an obsidian inner mask, creating an uninterrupted
+ * flowing light halo around all 4 edges & corners at 60fps on the GPU compositor.
  */
 export function SiriEdgeGlow({ active }: SiriEdgeGlowProps) {
   const { reducedMotion } = useReducedMotion();
   const { width, height } = useWindowDimensions();
 
-  const phaseA = useRef(new Animated.Value(0)).current;
-  const phaseB = useRef(new Animated.Value(0)).current;
-  const breathe = useRef(new Animated.Value(0.78)).current;
+  const spinA = useRef(new Animated.Value(0)).current;
+  const spinB = useRef(new Animated.Value(0)).current;
+  const breathe = useRef(new Animated.Value(0.84)).current;
 
   useEffect(() => {
     if (!active || reducedMotion) {
-      phaseA.setValue(0);
-      phaseB.setValue(0);
-      breathe.setValue(0.85);
+      spinA.setValue(0);
+      spinB.setValue(0);
+      breathe.setValue(0.88);
       return;
     }
 
     const loopA = Animated.loop(
-      Animated.timing(phaseA, {
+      Animated.timing(spinA, {
         toValue: 1,
         duration: 3200,
-        easing: Easing.inOut(Easing.sin),
+        easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
 
     const loopB = Animated.loop(
-      Animated.timing(phaseB, {
+      Animated.timing(spinB, {
         toValue: 1,
-        duration: 4200,
-        easing: Easing.inOut(Easing.sin),
+        duration: 4600,
+        easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
@@ -52,14 +53,14 @@ export function SiriEdgeGlow({ active }: SiriEdgeGlowProps) {
       Animated.sequence([
         Animated.timing(breathe, {
           toValue: 1,
-          duration: 1100,
-          easing: Easing.inOut(Easing.ease),
+          duration: 1200,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
         Animated.timing(breathe, {
-          toValue: 0.68,
-          duration: 1100,
-          easing: Easing.inOut(Easing.ease),
+          toValue: 0.72,
+          duration: 1200,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
       ]),
@@ -74,42 +75,29 @@ export function SiriEdgeGlow({ active }: SiriEdgeGlowProps) {
       loopB.stop();
       breatheLoop.stop();
     };
-  }, [active, breathe, phaseA, phaseB, reducedMotion]);
+  }, [active, breathe, reducedMotion, spinA, spinB]);
 
   if (!active) {
     return null;
   }
 
-  const travelX = Math.max(180, width * 0.65);
-  const travelY = Math.max(240, height * 0.65);
+  // Diagonal square large enough to fully cover all 4 corners while rotating 360deg
+  const diag = Math.ceil(Math.hypot(width, height) * 1.15);
 
-  const topOrbX = phaseA.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [-travelX * 0.45, travelX * 0.45, -travelX * 0.45],
+  const rotA = spinA.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
   });
-  const bottomOrbX = phaseA.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [travelX * 0.45, -travelX * 0.45, travelX * 0.45],
-  });
-  const leftOrbY = phaseB.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [-travelY * 0.42, travelY * 0.42, -travelY * 0.42],
-  });
-  const rightOrbY = phaseB.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [travelY * 0.42, -travelY * 0.42, travelY * 0.42],
+  const rotB = spinB.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["360deg", "0deg"],
   });
 
-  const webBlurGlow =
-    Platform.OS === "web"
-      ? ({ filter: "blur(22px)" } as Record<string, string>)
-      : undefined;
-
-  const webInsetFrame =
+  const webInsetHalo =
     Platform.OS === "web"
       ? ({
           boxShadow:
-            "inset 0 0 28px rgba(255, 140, 66, 0.58), inset 0 0 56px rgba(195, 212, 92, 0.34), inset 0 0 10px rgba(220, 230, 166, 0.5)",
+            "inset 0 0 28px rgba(255, 140, 66, 0.72), inset 0 0 58px rgba(195, 212, 92, 0.42), inset 0 0 12px rgba(220, 230, 166, 0.65)",
         } as Record<string, string>)
       : undefined;
 
@@ -119,124 +107,64 @@ export function SiriEdgeGlow({ active }: SiriEdgeGlowProps) {
       aria-hidden
       style={[styles.container, { opacity: breathe }]}
     >
-      {/* Web inset luminous Siri border halo */}
-      {Platform.OS === "web" ? <View style={[styles.webHalo, webInsetFrame]} /> : null}
-
-      {/* Top Edge Ribbon */}
-      <LinearGradient
-        colors={[
-          "rgba(255, 140, 66, 0.55)",
-          "rgba(195, 212, 92, 0.24)",
-          "rgba(12, 9, 7, 0)",
-        ]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={styles.edgeTop}
-      />
-
-      {/* Bottom Edge Ribbon */}
-      <LinearGradient
-        colors={[
-          "rgba(12, 9, 7, 0)",
-          "rgba(255, 140, 66, 0.22)",
-          "rgba(195, 212, 92, 0.58)",
-        ]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={styles.edgeBottom}
-      />
-
-      {/* Left Edge Ribbon */}
-      <LinearGradient
-        colors={[
-          "rgba(195, 212, 92, 0.52)",
-          "rgba(255, 140, 66, 0.22)",
-          "rgba(12, 9, 7, 0)",
-        ]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={styles.edgeLeft}
-      />
-
-      {/* Right Edge Ribbon */}
-      <LinearGradient
-        colors={[
-          "rgba(12, 9, 7, 0)",
-          "rgba(195, 212, 92, 0.22)",
-          "rgba(255, 140, 66, 0.55)",
-        ]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={styles.edgeRight}
-      />
-
-      {/* Flowing Siri-style luminous light pulses gliding along each edge */}
+      {/* Rotating multi-stop Siri aura layer 1 (clockwise) */}
       <Animated.View
         style={[
-          styles.orbHorizontal,
-          styles.orbTop,
-          webBlurGlow,
-          reducedMotion ? undefined : { transform: [{ translateX: topOrbX }] },
+          styles.spinner,
+          {
+            width: diag,
+            height: diag,
+            transform: reducedMotion ? undefined : [{ rotate: rotA }],
+          },
         ]}
       >
         <LinearGradient
-          colors={["rgba(255, 140, 66, 0)", colors.orange, colors.mint, colors.lime, "rgba(195, 212, 92, 0)"]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
+          colors={[
+            colors.orange,
+            colors.mint,
+            colors.lime,
+            "#FF6B2B",
+            colors.orange,
+            colors.lime,
+          ]}
+          locations={[0, 0.2, 0.4, 0.6, 0.8, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={styles.fill}
         />
       </Animated.View>
 
+      {/* Counter-rotating iridescent shimmer layer 2 */}
       <Animated.View
         style={[
-          styles.orbHorizontal,
-          styles.orbBottom,
-          webBlurGlow,
-          reducedMotion ? undefined : { transform: [{ translateX: bottomOrbX }] },
+          styles.spinner,
+          {
+            width: diag,
+            height: diag,
+            opacity: 0.55,
+            transform: reducedMotion ? undefined : [{ rotate: rotB }],
+          },
         ]}
       >
         <LinearGradient
-          colors={["rgba(195, 212, 92, 0)", colors.lime, colors.mint, colors.orange, "rgba(255, 140, 66, 0)"]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
+          colors={[
+            "rgba(220, 230, 166, 0.9)",
+            "rgba(255, 140, 66, 0.2)",
+            "rgba(195, 212, 92, 0.9)",
+            "rgba(255, 140, 66, 0.95)",
+          ]}
+          start={{ x: 1, y: 0 }}
+          end={{ x: 0, y: 1 }}
           style={styles.fill}
         />
       </Animated.View>
 
-      <Animated.View
-        style={[
-          styles.orbVertical,
-          styles.orbLeft,
-          webBlurGlow,
-          reducedMotion ? undefined : { transform: [{ translateY: leftOrbY }] },
-        ]}
-      >
-        <LinearGradient
-          colors={["rgba(195, 212, 92, 0)", colors.lime, colors.orange, colors.mint, "rgba(255, 140, 66, 0)"]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={styles.fill}
-        />
-      </Animated.View>
+      {/* Soft translucent inner diffusion border (creates the Siri glass bloom inward) */}
+      <View style={styles.bloomMaskOuter} />
+      <View style={styles.bloomMaskMid} />
 
-      <Animated.View
-        style={[
-          styles.orbVertical,
-          styles.orbRight,
-          webBlurGlow,
-          reducedMotion ? undefined : { transform: [{ translateY: rightOrbY }] },
-        ]}
-      >
-        <LinearGradient
-          colors={["rgba(255, 140, 66, 0)", colors.orange, colors.mint, colors.lime, "rgba(195, 212, 92, 0)"]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={styles.fill}
-        />
-      </Animated.View>
-
-      {/* Crisp hairline luminous rim framing the viewport */}
-      <View style={styles.innerRim} />
+      {/* Center obsidian mask leaving ONLY the luminous iOS Siri edge ribbon visible */}
+      <View style={[styles.innerMask, webInsetHalo]} />
     </Animated.View>
   );
 }
@@ -249,80 +177,44 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
   },
-  webHalo: {
+  spinner: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  edgeTop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 44,
-  },
-  edgeBottom: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 44,
-  },
-  edgeLeft: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    width: 34,
-  },
-  edgeRight: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    right: 0,
-    width: 34,
-  },
-  orbHorizontal: {
-    position: "absolute",
-    left: "12%",
-    right: "12%",
-    height: 22,
-    borderRadius: 99,
-    overflow: "hidden",
-  },
-  orbTop: {
-    top: -6,
-  },
-  orbBottom: {
-    bottom: -6,
-  },
-  orbVertical: {
-    position: "absolute",
-    top: "14%",
-    bottom: "14%",
-    width: 22,
-    borderRadius: 99,
-    overflow: "hidden",
-  },
-  orbLeft: {
-    left: -6,
-  },
-  orbRight: {
-    right: -6,
   },
   fill: {
     flex: 1,
   },
-  innerRim: {
+  bloomMaskOuter: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderWidth: 2,
-    borderColor: "rgba(255, 140, 66, 0.45)",
+    top: 4,
+    left: 4,
+    right: 4,
+    bottom: 4,
+    borderRadius: 34,
+    backgroundColor: "rgba(12, 9, 7, 0.42)",
+  },
+  bloomMaskMid: {
+    position: "absolute",
+    top: 10,
+    left: 10,
+    right: 10,
+    bottom: 10,
+    borderRadius: 30,
+    backgroundColor: "rgba(12, 9, 7, 0.68)",
+  },
+  innerMask: {
+    position: "absolute",
+    top: 18,
+    left: 18,
+    right: 18,
+    bottom: 18,
+    borderRadius: 24,
+    backgroundColor: colors.bg,
+    shadowColor: colors.orange,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.65,
+    shadowRadius: 22,
   },
 });

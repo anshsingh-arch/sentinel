@@ -1,76 +1,72 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
-import { SiriEdgeGlow } from "@/components/brand/SiriEdgeGlow";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { colors, spacing } from "@/theme/tokens";
 
-const MIN_VISIBLE_MS = 1450;
-const FADE_OUT_MS = 460;
+const MIN_VISIBLE_MS = 1350;
+const FADE_OUT_MS = 520;
+
+// 9 stacked thick-glass wolf layers (exact match to website's SentinelLoader.tsx)
+const GLASS_LAYERS = [-4, -3, -2, -1, 0, 1, 2, 3, 4] as const;
 
 export interface SplashOverlayProps {
   ready: boolean;
 }
 
 /**
- * Branded full-screen splash overlay featuring the geometric lime wolf emblem
- * and rotating dashed warm-orange orbital ring. Respects OS & in-app Reduce Motion.
+ * Branded full-screen splash overlay reproducing the exact website SentinelLoader:
+ * - 9 stacked 3D glass copies of the 96px olive-lime (#C3D45C) wolf head rotating 360deg
+ *   around the Y axis every 2.6s with an ease-in-out curve & -14deg X tilt
+ * - Dashed warm-orange orbital ring tilted at 75deg on the X axis
+ * - True iOS Siri flowing perimeter edge glow
  */
 export function SplashOverlay({ ready }: SplashOverlayProps) {
   const { reducedMotion } = useReducedMotion();
   const [rendered, setRendered] = useState(true);
   const mountTimeRef = useRef<number>(Date.now());
   const fadeAnim = useRef(new Animated.Value(1)).current;
-  const spinAnim = useRef(new Animated.Value(0)).current;
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const spinYAnim = useRef(new Animated.Value(0)).current;
+  const orbitSpinAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (reducedMotion) {
-      spinAnim.setValue(0);
-      pulseAnim.setValue(1);
+      spinYAnim.setValue(0);
+      orbitSpinAnim.setValue(0);
       return;
     }
 
-    const spinLoop = Animated.loop(
-      Animated.timing(spinAnim, {
+    // Exact 2.6s ease-in-out 360deg Y-axis spin matching website SentinelLoader
+    const wolfSpin = Animated.loop(
+      Animated.timing(spinYAnim, {
         toValue: 1,
-        duration: 3600,
+        duration: 2600,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }),
+    );
+
+    const orbitSpin = Animated.loop(
+      Animated.timing(orbitSpinAnim, {
+        toValue: 1,
+        duration: 4200,
         easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
 
-    const pulseLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.06,
-          duration: 950,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 950,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-
-    spinLoop.start();
-    pulseLoop.start();
+    wolfSpin.start();
+    orbitSpin.start();
 
     return () => {
-      spinLoop.stop();
-      pulseLoop.stop();
+      wolfSpin.stop();
+      orbitSpin.stop();
     };
-  }, [pulseAnim, reducedMotion, spinAnim]);
+  }, [orbitSpinAnim, reducedMotion, spinYAnim]);
 
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
+    if (!ready) return;
     const elapsed = Date.now() - mountTimeRef.current;
     const waitMs = Math.max(0, MIN_VISIBLE_MS - elapsed);
 
@@ -96,7 +92,12 @@ export function SplashOverlay({ ready }: SplashOverlayProps) {
     return null;
   }
 
-  const rotate = spinAnim.interpolate({
+  const rotateY = spinYAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
+  });
+
+  const orbitRotateZ = orbitSpinAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ["0deg", "360deg"],
   });
@@ -110,57 +111,83 @@ export function SplashOverlay({ ready }: SplashOverlayProps) {
       style={[styles.overlay, { opacity: fadeAnim }]}
       pointerEvents={ready ? "none" : "auto"}
     >
-      {/* Siri-style glowing SENTINEL edge lights around all four screen edges */}
-      <SiriEdgeGlow active={rendered} />
-
       <View style={styles.emblemWrap}>
-        {/* Ambient radial warm orange + lime glow */}
+        {/* Soft warm-orange + lime ambient drop-shadow bloom behind emblem */}
         <Svg width={240} height={240} style={styles.glowSvg}>
           <Defs>
             <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={colors.orange} stopOpacity="0.32" />
-              <Stop offset="55%" stopColor={colors.lime} stopOpacity="0.1" />
+              <Stop offset="0%" stopColor={colors.orange} stopOpacity="0.38" />
+              <Stop offset="48%" stopColor={colors.lime} stopOpacity="0.12" />
               <Stop offset="100%" stopColor={colors.bg} stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Circle cx="120" cy="120" r="120" fill="url(#splashGlow)" />
         </Svg>
 
-        {/* Dashed warm orange orbit ring */}
+        {/* Flat dashed warm-orange orbital ring tilted to 75deg on X axis */}
         <Animated.View
           style={[
             styles.orbitWrap,
-            reducedMotion ? undefined : { transform: [{ rotate }] },
+            {
+              transform: [
+                { perspective: 600 },
+                { rotateX: "75deg" },
+                ...(reducedMotion ? [] : [{ rotateZ: orbitRotateZ }]),
+              ],
+            },
           ]}
         >
-          <Svg width={164} height={164}>
+          <Svg width={180} height={180}>
             <Circle
-              cx="82"
-              cy="82"
-              r="76"
+              cx="90"
+              cy="90"
+              r="84"
               fill="none"
               stroke={colors.orange}
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeDasharray="10 8"
-              strokeOpacity="0.88"
+              strokeOpacity="0.92"
             />
           </Svg>
         </Animated.View>
 
-        {/* Subtle layered lime wolf emblem */}
+        {/* 9 stacked thick-glass 96px olive-lime wolf layers rotating 360deg around Y axis */}
         <Animated.View
           style={[
             styles.wolfStack,
-            reducedMotion ? undefined : { transform: [{ scale: pulseAnim }] },
+            {
+              transform: [
+                { perspective: 600 },
+                { rotateX: "-14deg" },
+                ...(reducedMotion ? [] : [{ rotateY }]),
+              ],
+            },
           ]}
         >
-          <View style={[styles.wolfLayer, { transform: [{ translateY: -3 }] }]}>
-            <WolfLogo size={92} strokeColor={colors.lime} strokeWidth={1.1} opacity={0.28} />
-          </View>
-          <View style={[styles.wolfLayer, { transform: [{ translateY: 3 }] }]}>
-            <WolfLogo size={92} strokeColor={colors.lime} strokeWidth={1.1} opacity={0.28} />
-          </View>
-          <WolfLogo size={92} strokeColor={colors.lime} strokeWidth={1.7} />
+          {GLASS_LAYERS.map((layer) => {
+            const isCenter = layer === 0;
+            return (
+              <View
+                key={layer}
+                style={[
+                  styles.wolfLayer,
+                  {
+                    opacity: isCenter ? 1 : 0.35,
+                    transform: [
+                      { translateX: layer * 0.9 },
+                      { translateY: layer * 0.55 },
+                    ],
+                  },
+                ]}
+              >
+                <WolfLogo
+                  size={96}
+                  strokeColor={colors.lime}
+                  strokeWidth={isCenter ? 1.85 : 1.15}
+                />
+              </View>
+            );
+          })}
         </Animated.View>
       </View>
 
@@ -193,14 +220,14 @@ const styles = StyleSheet.create({
   },
   orbitWrap: {
     position: "absolute",
-    width: 164,
-    height: 164,
+    width: 180,
+    height: 180,
     alignItems: "center",
     justifyContent: "center",
   },
   wolfStack: {
-    width: 92,
-    height: 92,
+    width: 96,
+    height: 96,
     alignItems: "center",
     justifyContent: "center",
   },

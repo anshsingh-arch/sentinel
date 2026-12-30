@@ -352,7 +352,9 @@ export default function TabsLayout() {
         tabBar={(props) => <SentinelTabBar {...props} />}
         screenOptions={{
           headerShown: false,
-          animation: reducedMotion ? "none" : "shift",
+          lazy: false,
+          freezeOnBlur: true,
+          animation: reducedMotion ? "none" : "fade",
           sceneStyle: { backgroundColor: colors.bg },
         }}
       >

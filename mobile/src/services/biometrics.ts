@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 export interface BiometricCapability {
   available: boolean;
   enrolled: boolean;
+  hasFingerprint: boolean;
   label: string;
 }
 
@@ -13,11 +14,17 @@ export interface BiometricAuthResult {
 }
 
 /**
- * Checks device biometric hardware & enrollment status (Face ID / Touch ID / Fingerprint).
+ * Checks device biometric hardware & enrollment status, prioritizing Fingerprint
+ * on Android devices that support a hardware fingerprint sensor.
  */
 export async function checkBiometricCapability(): Promise<BiometricCapability> {
   if (Platform.OS === "web") {
-    return { available: false, enrolled: false, label: "Biometrics (Mobile only)" };
+    return {
+      available: false,
+      enrolled: false,
+      hasFingerprint: false,
+      label: "Fingerprint (Mobile only)",
+    };
   }
 
   try {
@@ -27,29 +34,45 @@ export async function checkBiometricCapability(): Promise<BiometricCapability> {
       ? await LocalAuthentication.supportedAuthenticationTypesAsync()
       : [];
 
-    let label = "Biometric Lock";
-    if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-      label = Platform.OS === "ios" ? "Face ID" : "Face Unlock";
-    } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-      label = Platform.OS === "ios" ? "Touch ID" : "Fingerprint";
+    const hasFingerprint = types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT);
+    const hasFace = types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION);
+
+    let label = "Fingerprint Unlock";
+    if (Platform.OS === "android") {
+      if (hasFingerprint) {
+        label = "Fingerprint";
+      } else if (hasFace) {
+        label = "Face Unlock";
+      } else {
+        label = "Biometric Lock";
+      }
+    } else if (hasFace) {
+      label = "Face ID";
+    } else if (hasFingerprint) {
+      label = "Touch ID";
     }
 
-    return { available: hasHardware, enrolled, label };
+    return { available: hasHardware, enrolled, hasFingerprint, label };
   } catch {
-    return { available: false, enrolled: false, label: "Biometric Lock" };
+    return {
+      available: false,
+      enrolled: false,
+      hasFingerprint: false,
+      label: "Fingerprint Unlock",
+    };
   }
 }
 
 /**
- * Prompts the user to unlock SENTINEL using device biometrics or OS passcode fallback.
+ * Prompts the user to unlock SENTINEL using Fingerprint / Face ID or device PIN fallback.
  */
 export async function authenticateBiometric(
-  promptMessage = "Unlock SENTINEL to view protected scans",
+  promptMessage = "Touch the fingerprint sensor to unlock SENTINEL",
 ): Promise<BiometricAuthResult> {
   if (Platform.OS === "web") {
     return {
       success: false,
-      error: "Biometric unlock is supported on iOS and Android devices.",
+      error: "Fingerprint unlock is supported on Android and iOS devices.",
     };
   }
 
@@ -57,8 +80,9 @@ export async function authenticateBiometric(
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage,
       cancelLabel: "Cancel",
-      fallbackLabel: "Use Passcode",
+      fallbackLabel: "Use Device PIN",
       disableDeviceFallback: false,
+      biometricsSecurityLevel: "weak",
     });
     if (result.success) {
       return { success: true };
@@ -66,11 +90,11 @@ export async function authenticateBiometric(
     return {
       success: false,
       error:
-        result.error === "user_cancel"
-          ? "Unlock cancelled."
-          : "Authentication failed. Please try again.",
+        result.error === "user_cancel" || result.error === "system_cancel"
+          ? "Unlock cancelled. Tap below to try Fingerprint again."
+          : "Fingerprint not recognized. Please try again.",
     };
   } catch {
-    return { success: false, error: "Biometric prompt unavailable on this device." };
+    return { success: false, error: "Fingerprint prompt unavailable on this device." };
   }
 }

@@ -1,13 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import {
-  INITIAL_MOCK_ALERTS,
-  INITIAL_MOCK_CASES,
-  type AlertStatus,
-  type ComplaintSubmissionStatus,
-  type MockAlert,
-  type MockCase,
-  type SubmittedChannel,
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  AlertStatus,
+  ComplaintSubmissionStatus,
+  MockAlert,
+  MockCase,
+  SubmittedChannel,
 } from "@/data/mockData";
 import { PRIVACY_POLICY_VERSION } from "@/data/privacyPolicy";
 import { DEFAULT_API_BASE_URL } from "@/services/analyseApi";
@@ -15,6 +13,7 @@ import { clearAnalyticsQueue, setAnalyticsEnabled, trackEvent } from "@/services
 import { clearCrashBuffer, setCrashReportingEnabled } from "@/services/crashReporting";
 import { deleteBackendUserData } from "@/services/dataExport";
 import { signOutSupabase } from "@/services/supabaseAuth";
+import { trackMobileUsage } from "@/services/usageMetrics";
 import {
   decryptLocalJson,
   destroyLocalEncryptionKey,
@@ -23,6 +22,7 @@ import {
 
 const PREFS_STORAGE_KEY = "@sentinel_mobile_prefs_v2";
 const ENCRYPTED_CASES_KEY = "@sentinel_encrypted_cases_v1";
+const ENCRYPTED_ALERTS_KEY = "@sentinel_encrypted_alerts_v1";
 const FEEDBACK_STORAGE_KEY = "@sentinel_feedback_v1";
 
 export type RetentionPolicy = "dont_store" | "30_days" | "until_deleted";
@@ -118,6 +118,7 @@ interface AppContextValue extends PersistedPrefs {
   setEphemeralDefault: (value: boolean) => void;
   setAuthSession: (session: AuthSessionState) => void;
   signOut: () => Promise<void>;
+  signOutAllDevices: () => Promise<void>;
   setHapticsEnabled: (value: boolean) => void;
   setReduceMotionOverride: (value: boolean) => void;
   setBiometricLockEnabled: (value: boolean) => void;
@@ -148,8 +149,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [prefs, setPrefs] = useState<PersistedPrefs>(DEFAULT_PREFS);
-  const [cases, setCases] = useState<MockCase[]>(INITIAL_MOCK_CASES);
-  const [alerts, setAlerts] = useState<MockAlert[]>(INITIAL_MOCK_ALERTS);
+  const [cases, setCases] = useState<MockCase[]>([]);
+  const [alerts, setAlerts] = useState<MockAlert[]>([]);
   const [feedbackLog, setFeedbackLog] = useState<FalseAlarmFeedback[]>([]);
   const [mutedContacts, setMutedContacts] = useState<string[]>([]);
 
@@ -195,6 +196,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }
             }
           }
+          const encAlerts = await AsyncStorage.getItem(ENCRYPTED_ALERTS_KEY);
+          if (encAlerts && active) {
+            const decryptedAlerts = await decryptLocalJson(encAlerts);
+            if (decryptedAlerts) {
+              const parsedAlerts = JSON.parse(decryptedAlerts) as MockAlert[];
+              if (Array.isArray(parsedAlerts)) {
+                setAlerts(parsedAlerts);
+              }
+            }
+          }
         }
 
         const rawFeedback = await AsyncStorage.getItem(FEEDBACK_STORAGE_KEY);
@@ -216,6 +227,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, []);
+
+  const hasTrackedVisitRef = useRef(false);
+
+  // Track anonymous mobile app visit once per app launch after hydration
+  useEffect(() => {
+    if (!hydrated || hasTrackedVisitRef.current) return;
+    hasTrackedVisitRef.current = true;
+    void trackMobileUsage(prefs.apiBaseUrl, "visit");
+  }, [hydrated, prefs.apiBaseUrl]);
 
   const persistPrefs = useCallback((next: PersistedPrefs) => {
     const safeForDisk: PersistedPrefs = {
@@ -273,6 +293,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       trackEvent("consent_saved", { retention_policy: retentionPolicy });
       if (retentionPolicy === "dont_store") {
         void AsyncStorage.removeItem(ENCRYPTED_CASES_KEY).catch(() => {});
+        void AsyncStorage.removeItem(ENCRYPTED_ALERTS_KEY).catch(() => {});
       } else {
         persistEncryptedCases(cases, retentionPolicy);
       }
@@ -291,6 +312,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       retentionPolicy: "dont_store",
     });
     void AsyncStorage.removeItem(ENCRYPTED_CASES_KEY).catch(() => {});
+    void AsyncStorage.removeItem(ENCRYPTED_ALERTS_KEY).catch(() => {});
   }, [updatePrefs]);
 
   const setRetentionPolicy = useCallback(
@@ -309,16 +331,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setAuthSession = useCallback(
-    (auth: AuthSessionState) => updatePrefs({ auth }),
-    [updatePrefs],
+    (auth: AuthSessionState) => {
+      updatePrefs({ auth });
+      if (auth.mode !== "none") {
+        void trackMobileUsage(prefs.apiBaseUrl, "signup", auth.userId ?? auth.identifier);
+      }
+    },
+    [prefs.apiBaseUrl, updatePrefs],
   );
 
   const signOut = useCallback(async () => {
+    if (prefs.auth.accessToken) {
+      await fetch(`${prefs.apiBaseUrl.replace(/\/+$/, "")}/api/v1/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${prefs.auth.accessToken}` },
+      }).catch(() => {});
+    }
     if (prefs.auth.mode === "supabase") {
-      await signOutSupabase();
+      await signOutSupabase("local");
     }
     updatePrefs({ auth: DEFAULT_AUTH });
-  }, [prefs.auth.mode, updatePrefs]);
+  }, [prefs.apiBaseUrl, prefs.auth.accessToken, prefs.auth.mode, updatePrefs]);
+
+  const signOutAllDevices = useCallback(async () => {
+    if (prefs.auth.accessToken) {
+      await fetch(`${prefs.apiBaseUrl.replace(/\/+$/, "")}/api/v1/auth/logout-all`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${prefs.auth.accessToken}` },
+      }).catch(() => {});
+    }
+    if (prefs.auth.mode === "supabase") {
+      await signOutSupabase("global");
+    }
+    updatePrefs({ auth: DEFAULT_AUTH });
+  }, [prefs.apiBaseUrl, prefs.auth.accessToken, prefs.auth.mode, updatePrefs]);
 
   const setHapticsEnabled = useCallback(
     (hapticsEnabled: boolean) => updatePrefs({ hapticsEnabled }),
@@ -450,6 +496,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [persistEncryptedCases, prefs.retentionPolicy],
   );
 
+  const persistEncryptedAlerts = useCallback(
+    (nextAlerts: MockAlert[], policy: RetentionPolicy) => {
+      if (policy === "dont_store") {
+        void AsyncStorage.removeItem(ENCRYPTED_ALERTS_KEY).catch(() => {});
+        return;
+      }
+      void encryptLocalJson(JSON.stringify(nextAlerts))
+        .then((envelope) => AsyncStorage.setItem(ENCRYPTED_ALERTS_KEY, envelope))
+        .catch(() => {});
+    },
+    [],
+  );
+
   const deleteAllData = useCallback(async (): Promise<{ backendDeleted: boolean }> => {
     const backendDeleted = await deleteBackendUserData(prefs.apiBaseUrl, prefs.auth.accessToken);
     setCases([]);
@@ -457,6 +516,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setFeedbackLog([]);
     setMutedContacts([]);
     await AsyncStorage.removeItem(ENCRYPTED_CASES_KEY).catch(() => {});
+    await AsyncStorage.removeItem(ENCRYPTED_ALERTS_KEY).catch(() => {});
     await AsyncStorage.removeItem(FEEDBACK_STORAGE_KEY).catch(() => {});
     await destroyLocalEncryptionKey();
     clearCrashBuffer();
@@ -501,11 +561,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const updateAlertStatus = useCallback((alertId: string, status: AlertStatus) => {
-    setAlerts((prev) =>
-      prev.map((item) => (item.id === alertId ? { ...item, status } : item)),
-    );
-  }, []);
+  const updateAlertStatus = useCallback(
+    (alertId: string, status: AlertStatus) => {
+      setAlerts((prev) => {
+        const next = prev.map((item) => (item.id === alertId ? { ...item, status } : item));
+        persistEncryptedAlerts(next, prefs.retentionPolicy);
+        return next;
+      });
+    },
+    [persistEncryptedAlerts, prefs.retentionPolicy],
+  );
 
   const unreadAlertsCount = useMemo(
     () => alerts.filter((a) => a.status === "open").length,
@@ -534,6 +599,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setEphemeralDefault,
       setAuthSession,
       signOut,
+      signOutAllDevices,
       setHapticsEnabled,
       setReduceMotionOverride,
       setBiometricLockEnabled,
@@ -566,6 +632,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setEphemeralDefault,
       setAuthSession,
       signOut,
+      signOutAllDevices,
       setHapticsEnabled,
       setReduceMotionOverride,
       setBiometricLockEnabled,

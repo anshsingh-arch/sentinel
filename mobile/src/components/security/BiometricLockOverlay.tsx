@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, StyleSheet, Text, View } from "react-native";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -10,28 +10,45 @@ import { colors, radii, spacing } from "@/theme/tokens";
 import { triggerHaptic } from "@/utils/haptics";
 
 /**
- * Full-screen biometric app lock overlay protecting stored cases & reports
- * on launch and whenever the app resumes from background.
+ * Full-screen Fingerprint / Biometric app lock overlay protecting stored cases & reports
+ * on launch and whenever the app resumes from background. Automatically prompts the native
+ * fingerprint sensor when locked so unlocking feels effortless.
  */
 export function BiometricLockOverlay() {
-  const { biometricLockEnabled, hapticsEnabled } = useApp();
-  const [locked, setLocked] = useState<boolean>(
-    Platform.OS !== "web" && biometricLockEnabled,
-  );
-  const [label, setLabel] = useState<string>("Biometric Lock");
+  const { hydrated, biometricLockEnabled, hapticsEnabled } = useApp();
+  const [locked, setLocked] = useState<boolean>(false);
+  const [label, setLabel] = useState<string>("Fingerprint");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [prompting, setPrompting] = useState<boolean>(false);
   const appStateRef = useRef<string | null | undefined>(AppState.currentState);
+  const autoPromptedRef = useRef<boolean>(false);
+  const initializedLaunchRef = useRef<boolean>(false);
+  const promptingRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (!biometricLockEnabled || Platform.OS === "web") {
-      setLocked(false);
+    if (!hydrated || Platform.OS === "web") return;
+    if (!initializedLaunchRef.current) {
+      initializedLaunchRef.current = true;
+      if (!biometricLockEnabled) {
+        setLocked(false);
+        return;
+      }
+      void checkBiometricCapability().then((cap) => {
+        setLabel(cap.label);
+        if (cap.available && cap.enrolled) {
+          autoPromptedRef.current = false;
+          setLocked(true);
+        }
+      });
       return;
     }
-    void checkBiometricCapability().then((cap) => {
-      setLabel(cap.label);
-    });
-  }, [biometricLockEnabled]);
+    // Subsequent toggles inside Settings already verified fingerprint — just refresh label
+    if (!biometricLockEnabled) {
+      setLocked(false);
+    } else {
+      void checkBiometricCapability().then((cap) => setLabel(cap.label));
+    }
+  }, [biometricLockEnabled, hydrated]);
 
   useEffect(() => {
     if (!biometricLockEnabled || Platform.OS === "web") {
@@ -42,6 +59,7 @@ export function BiometricLockOverlay() {
         (appStateRef.current === "background" || appStateRef.current === "inactive") &&
         nextState === "active"
       ) {
+        autoPromptedRef.current = false;
         setLocked(true);
         setErrorMsg(null);
       }
@@ -50,10 +68,17 @@ export function BiometricLockOverlay() {
     return () => sub.remove();
   }, [biometricLockEnabled]);
 
-  const handleUnlock = async () => {
+  const handleUnlock = useCallback(async () => {
+    if (promptingRef.current) return;
+    promptingRef.current = true;
     setPrompting(true);
     setErrorMsg(null);
-    const res = await authenticateBiometric(`Unlock SENTINEL with ${label}`);
+    const res = await authenticateBiometric(
+      label === "Fingerprint"
+        ? "Touch your fingerprint sensor to unlock SENTINEL"
+        : `Unlock SENTINEL with ${label}`,
+    );
+    promptingRef.current = false;
     setPrompting(false);
     if (res.success) {
       void triggerHaptic("success", hapticsEnabled);
@@ -62,7 +87,17 @@ export function BiometricLockOverlay() {
       void triggerHaptic("warning", hapticsEnabled);
       setErrorMsg(res.error ?? "Authentication failed.");
     }
-  };
+  }, [hapticsEnabled, label]);
+
+  // Auto-trigger native Fingerprint prompt once when the lock overlay appears
+  useEffect(() => {
+    if (!locked || autoPromptedRef.current || Platform.OS === "web") return;
+    autoPromptedRef.current = true;
+    const timer = setTimeout(() => {
+      void handleUnlock();
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [handleUnlock, locked]);
 
   if (!locked) {
     return null;
@@ -149,5 +184,6 @@ const styles = StyleSheet.create({
   errorText: {
     color: colors.danger,
     fontSize: 12,
+    textAlign: "center",
   },
 });

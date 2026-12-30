@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { WolfLogo } from "@/components/brand/WolfLogo";
 import { ScreenContainer } from "@/components/layout/ScreenContainer";
 import { EvidenceChip } from "@/components/ui/EvidenceChip";
@@ -13,7 +13,7 @@ import { INDIA_EMERGENCY_RESOURCES } from "@/data/mockData";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { authenticateBiometric, checkBiometricCapability } from "@/services/biometrics";
 import { trackEvent } from "@/services/analytics";
-import { exportUserDataJson } from "@/services/dataExport";
+import { exportUserDataPdf } from "@/services/dataExport";
 import { useResponsive } from "@/theme/responsive";
 import { colors, radii, spacing } from "@/theme/tokens";
 import { triggerHaptic } from "@/utils/haptics";
@@ -41,20 +41,14 @@ export default function SettingsScreen() {
     setReduceMotionOverride,
     biometricLockEnabled,
     setBiometricLockEnabled,
-    crashReportingEnabled,
-    setCrashReportingEnabledPref,
-    analyticsEnabled,
-    setAnalyticsEnabledPref,
     apiBaseUrl,
-    setApiBaseUrl,
     signOut,
+    signOutAllDevices,
     deleteAllData,
-    resetOnboarding,
   } = useApp();
   const { clearAllMonitorData } = useMonitor();
 
-  const [draftApiUrl, setDraftApiUrl] = useState(apiBaseUrl);
-  const [bioLabel, setBioLabel] = useState("Biometric Lock");
+  const [bioLabel, setBioLabel] = useState("Fingerprint Unlock");
   const [bioEnrolled, setBioEnrolled] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busyExport, setBusyExport] = useState(false);
@@ -82,7 +76,11 @@ export default function SettingsScreen() {
       );
       return;
     }
-    const verify = await authenticateBiometric(`Confirm ${cap.label} to enable app lock`);
+    const verify = await authenticateBiometric(
+      cap.hasFingerprint
+        ? "Touch your fingerprint sensor to enable SENTINEL lock"
+        : `Confirm ${cap.label} to enable app lock`,
+    );
     if (verify.success) {
       setBiometricLockEnabled(true);
       setStatusMsg(`${cap.label} app lock enabled.`);
@@ -95,7 +93,7 @@ export default function SettingsScreen() {
   const handleExport = async () => {
     setBusyExport(true);
     setStatusMsg(null);
-    const res = await exportUserDataJson(
+    const res = await exportUserDataPdf(
       {
         exportedAt: new Date().toISOString(),
         actReference: "Digital Personal Data Protection Act, 2023 (India) — Section 11",
@@ -195,6 +193,18 @@ export default function SettingsScreen() {
             fullWidth
             onPress={() => void handleSignOut()}
           />
+          {auth.mode === "supabase" ? (
+            <PrimaryButton
+              title="Sign Out All Devices"
+              variant="ghost"
+              icon="lock-closed-outline"
+              size="sm"
+              fullWidth
+              onPress={() => {
+                void signOutAllDevices().then(() => router.replace("/auth"));
+              }}
+            />
+          ) : null}
         </View>
       </GlassCard>
 
@@ -235,8 +245,8 @@ export default function SettingsScreen() {
             <Text style={styles.settingTitle}>{bioLabel}</Text>
             <Text style={styles.settingDesc}>
               {bioEnrolled
-                ? "Locks SENTINEL whenever reopened from background."
-                : "Available on iOS/Android with biometrics enrolled."}
+                ? `Requires ${bioLabel} on app launch and when returning from background.`
+                : "Enroll Fingerprint or Face ID in phone settings to enable."}
             </Text>
           </View>
           <Switch
@@ -259,20 +269,6 @@ export default function SettingsScreen() {
             onPress={() => router.push("/check-pay")}
           />
           <PrimaryButton
-            title="Opt-In Monitoring & Share Sheet"
-            variant="secondary"
-            icon="notifications-outline"
-            fullWidth
-            onPress={() => router.push("/monitor")}
-          />
-          <PrimaryButton
-            title="Manage DPDP Consent & Permissions"
-            variant="secondary"
-            icon="shield-checkmark-outline"
-            fullWidth
-            onPress={() => router.push({ pathname: "/consent", params: { mode: "manage" } })}
-          />
-          <PrimaryButton
             title="Read Privacy Policy"
             variant="secondary"
             icon="document-text-outline"
@@ -280,9 +276,9 @@ export default function SettingsScreen() {
             onPress={() => router.push("/privacy-policy")}
           />
           <PrimaryButton
-            title="Export My Data (JSON)"
+            title="Export My Data (PDF)"
             variant="secondary"
-            icon="download-outline"
+            icon="document-outline"
             loading={busyExport}
             fullWidth
             onPress={() => void handleExport()}
@@ -298,16 +294,16 @@ export default function SettingsScreen() {
         </View>
       </GlassCard>
 
-      {/* Experience & Accessibility */}
+      {/* Accessibility & Motion */}
       <Text style={styles.sectionLabel} accessibilityRole="header">
-        Accessibility & Motion
+        Experience
       </Text>
       <GlassCard padding="md">
         <View style={styles.settingRow}>
           <View style={styles.settingText}>
             <Text style={styles.settingTitle}>Haptic Feedback</Text>
             <Text style={styles.settingDesc}>
-              Subtle tactile taps on scans, filters, and alerts.
+              Subtle tactile taps on scans, swipes, and alerts.
             </Text>
           </View>
           <Switch
@@ -330,7 +326,7 @@ export default function SettingsScreen() {
             <Text style={styles.settingDesc}>
               {osReducedMotion
                 ? "OS Reduce Motion is active — animations paused."
-                : "Disable splash orbit & button spring animations."}
+                : "Pause 3D rotation & spring animations."}
             </Text>
           </View>
           <Switch
@@ -343,87 +339,6 @@ export default function SettingsScreen() {
             trackColor={{ false: "rgba(255,255,255,0.16)", true: colors.orange }}
             thumbColor={colors.text}
             accessibilityLabel="Reduce motion"
-          />
-        </View>
-      </GlassCard>
-
-      {/* Diagnostics & Privacy-Safe Telemetry */}
-      <Text style={styles.sectionLabel} accessibilityRole="header">
-        Diagnostics &amp; Privacy-Safe Telemetry
-      </Text>
-      <GlassCard padding="md">
-        <View style={styles.settingRow}>
-          <View style={styles.settingText}>
-            <Text style={styles.settingTitle}>Crash Reporting (Zero Chat Content)</Text>
-            <Text style={styles.settingDesc}>
-              Opt-in only. Sends scrubbed error type &amp; screen name — never messages,
-              quotes, screenshots, phone numbers, or UPI IDs.
-            </Text>
-          </View>
-          <Switch
-            value={crashReportingEnabled}
-            onValueChange={(value) => {
-              void triggerHaptic("selection", hapticsEnabled);
-              setCrashReportingEnabledPref(value);
-            }}
-            trackColor={{ false: "rgba(255,255,255,0.16)", true: colors.lime }}
-            thumbColor={colors.text}
-            accessibilityLabel="Enable opt-in crash reporting without conversation content"
-          />
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.settingRow}>
-          <View style={styles.settingText}>
-            <Text style={styles.settingTitle}>Anonymous Usage Analytics</Text>
-            <Text style={styles.settingDesc}>
-              Opt-in only. Tracks button &amp; feature counts (never chat text, names, or
-              suspect identifiers).
-            </Text>
-          </View>
-          <Switch
-            value={analyticsEnabled}
-            onValueChange={(value) => {
-              void triggerHaptic("selection", hapticsEnabled);
-              setAnalyticsEnabledPref(value);
-            }}
-            trackColor={{ false: "rgba(255,255,255,0.16)", true: colors.lime }}
-            thumbColor={colors.text}
-            accessibilityLabel="Enable anonymous usage analytics without conversation content"
-          />
-        </View>
-      </GlassCard>
-
-      {/* Backend Connection */}
-      <Text style={styles.sectionLabel} accessibilityRole="header">
-        Backend Connection
-      </Text>
-      <GlassCard padding="md">
-        <View style={styles.apiBlock}>
-          <Text style={styles.settingTitle}>Analyse API Base URL</Text>
-          <Text style={styles.settingDesc}>
-            All LLM and database secret keys remain strictly server-side.
-          </Text>
-          <TextInput
-            value={draftApiUrl}
-            onChangeText={setDraftApiUrl}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder="https://sentinel-api-yf4c.onrender.com"
-            placeholderTextColor={colors.subtle}
-            style={styles.apiInput}
-            accessibilityLabel="Backend API base URL"
-          />
-          <PrimaryButton
-            title={draftApiUrl.trim() === apiBaseUrl ? "Saved" : "Save API URL"}
-            variant="secondary"
-            disabled={draftApiUrl.trim() === apiBaseUrl}
-            onPress={() => {
-              void triggerHaptic("success", hapticsEnabled);
-              setApiBaseUrl(draftApiUrl);
-            }}
           />
         </View>
       </GlassCard>
@@ -463,20 +378,23 @@ export default function SettingsScreen() {
       </View>
 
       <PrimaryButton
-        title="Replay Onboarding"
+        title="Replay Interactive Tutorial"
         variant="secondary"
         icon="sparkles-outline"
         fullWidth
         onPress={() => {
           void triggerHaptic("light", hapticsEnabled);
-          resetOnboarding();
-          router.replace("/onboarding");
+          router.push("/onboarding");
         }}
       />
 
       <Text style={styles.disclaimer}>
         SENTINEL is an early-warning support tool — not law enforcement or legal advice. For
         active fraud or extortion in India, call 1930 or report at cybercrime.gov.in.
+      </Text>
+
+      <Text style={styles.footerCredit}>
+        © 2026 SENTINEL · Built by <Text style={styles.footerAuthor}>Ansh Singh</Text>
       </Text>
     </ScreenContainer>
   );
@@ -649,5 +567,15 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     textAlign: "center",
     marginTop: spacing.xs,
+  },
+  footerCredit: {
+    color: colors.subtle,
+    fontSize: 11,
+    textAlign: "center",
+    marginTop: spacing.xs,
+  },
+  footerAuthor: {
+    color: colors.lime,
+    fontWeight: "600",
   },
 });
